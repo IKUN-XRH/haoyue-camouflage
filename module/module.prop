@@ -1,0 +1,6 @@
+id=device_faker
+name=皓月伪装
+version=v1.7.0
+versionCode=20261119
+author=IKUN
+description=基于 Zygisk 的机型、CPU、GPU 伪装；按应用生效，支持 GLES/Vulkan 与 WebUI 配置
