@@ -270,7 +270,7 @@ mod android_impl {
             let write_fn = unsafe { std::mem::transmute::<*mut c_void, FnLogWrite>(fn_ptr) };
             // ANDROID_LOG_INFO = 4
             unsafe {
-                write_fn(4, c"device_faker_gpu".as_ptr(), c_msg.as_ptr());
+                write_fn(4, c"spoof_gpu".as_ptr(), c_msg.as_ptr());
             }
         }
     }

@@ -1,6 +1,9 @@
-id=device_faker
-name=皓月伪装
-version=v1.7.0
-versionCode=20261119
-author=IKUN
-description=基于 Zygisk 的机型、CPU、GPU 伪装；按应用生效，支持 GLES/Vulkan 与 WebUI 配置
+id=device_spoof
+name=皓月
+version=v2.1.4
+versionCode=20270112
+author=皓月
+description=机型/CPU/GPU/属性伪装 · 环境隐藏 · 应用隐藏 · KeyMint · 星盾（arm64）
+minSdkVersion=29
+entrypoint=org.frknkrc44.hma_oss.zygote.ZygoteEntry
+attachNativeLibs=false

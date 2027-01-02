@@ -424,7 +424,7 @@ async function loadCurrentDevice() {
       const { mockConfig } = await import('../../utils/mockData')
       ;({ templateData, defaultName } = parseFirstTemplateFromToml(mockConfig))
     } else {
-      // 直接读 getprop 输出在前端转换：不再需要临时文件与 device_faker_cli
+      // 直接读 getprop 输出在前端转换：不再需要临时文件与 spoof_cli
       const output = await execCommand('getprop')
       if (!output.trim()) {
         throw new Error(t('settings.messages.read_failed'))

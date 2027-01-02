@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>皓月 · 使用说明</title>
+<style>body{background:#081118;color:#e8f4fa;font:14px/1.75 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Noto Sans SC,sans-serif;max-width:900px;margin:0 auto;padding:18px 14px 50px}h1{color:#39d0c3;font-size:20px}h2{font-size:15px;margin-top:24px;color:#7be4d8}h3{font-size:14px;margin-top:16px}code{background:#0f1d27;border:1px solid #203746;border-radius:5px;padding:1px 5px;font-size:12px}a{color:#39d0c3}li{margin:4px 0}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #203746;padding:5px 7px;text-align:left;vertical-align:top}th{background:#0f1d27}.warn{color:#ffc26b}.danger{color:#ff7a7a}.ok{color:#7be4d8}.small{font-size:12px;color:#a9c0cd}</style></head><body>
+<h1>皓月 · 使用说明</h1>
+<p class="small">运行环境：KernelSU + 外部 Zygisk Next（arm64）。</p>
+
+<h2>设备伪装</h2><ul>
+<li><b>机型模板</b>：新建、编辑、删除、导入/导出机型模板，支持在线模板库与 system.prop 配置 ZIP 转换；模板可复用整套机型与属性字段。</li>
+<li><b>应用伪装</b>：按应用配置机型、CPU、GPU（GLES/Vulkan 渲染器、厂商、Vulkan 厂商/设备 ID、驱动版本、GL 版本）、系统属性、自定义属性与全局属性同步；支持读取本机属性生成配置。</li>
+<li><b>模板字段</b>：厂商、品牌、型号、设备/产品/主板代号、硬件平台、SoC、构建指纹、Build ID、显示版本、构建增量、安全补丁、Android/SDK 版本、DPI、设备特性、强制卸载挂载点等。</li>
+</ul>
+
+<h2>环境隐藏（env_hide）</h2><ul>
+<li>在目标应用进程内隐藏 <code>/data/adb</code>、su 与 KernelSU 路径，并对反作弊线程处理原始属性区与 maps。</li>
+<li>按包名开关；目标应用没有 <code>[[apps]]</code> 配置块时，开启会自动创建一个仅含 env_hide 的配置块。</li>
+<li>与应用隐藏 UID 过滤都使用 seccomp user-notification，建议二选一。</li>
+</ul>
+
+<h2>应用列表隐藏</h2><ul>
+<li>基于内置应用隐藏后端：作用域、黑名单、白名单。</li>
+<li>可查看状态与统计、应用内置预设、补齐缺失的游戏作用域、把检测器加入黑名单、导出配置。</li>
+<li>UID 过滤为实验功能，默认关闭。</li>
+</ul>
+
+<h2>KeyMint / Keybox</h2><ul>
+<li>KeyMint 与注入器守护随系统启动；可查看 Keybox 与 TEE 状态、注入应用列表，重启 KeyMint/注入器。</li>
+<li>导入 Keybox XML 时同时更新 <code>keybox.xml</code> 与 <code>keybox_strongbox.xml</code>，并先备份旧文件。</li>
+<li><b>KeyMint 面板</b>：固定在星盾控制台最上方，通过“首页 / 工具 / 应用 / 设置”小标签切换；面板下方是日志输出区，再下方是功能选项（概览 / 星盾 / 改机型 / 应用隐藏 / KeyMint 快捷 / 清理 / 日志 / 环境隐藏），点击选项后在日志下方显示对应功能；提供 Keybox 管理与证书检查、安全补丁、PIF、StrongBox、SOTER、RKP、应用范围、服务诊断与日志。</li>
+<li>面板外观已与皓月控制台统一：同底色、卡片边框、圆角、字号与青色强调；顶栏标题与自带底栏已精简，支持跟随“模式”切换深色/浅色主题。</li>
+</ul>
+
+<h2>星盾</h2><ul>
+<li>DRM 身份拟态：开启/关闭、方案 A/B。</li>
+<li>设备标记隔离（persist/data）与进程收束（按配置清理管理器/工具进程）。</li>
+<li>Shamiko 兼容属性基线（13 项回读）与 Found 属性修复；可查看星盾日志。</li>
+</ul>
+
+<h2>改机型</h2><ul>
+<li>内置 19 套机型方案；按应用指定/移除机型方案，也可列出内置方案。</li>
+<li>全局机型：查看当前全局、应用/停用（重启生效，影响整机）；与设备伪装页的机型配置互不覆盖。</li>
+</ul>
+
+<h2>检测器适配</h2><ul>
+<li>针对检测器应用（Luna、Maple、春秋）加载适配；其它应用不受影响。</li>
+</ul>
+
+<h2>清理</h2><ul>
+<li>扫描并清理目标应用自身的数据目录：safe（缓存/临时）与 deep（删除登录态与本地设置，仅内置游戏）。</li>
+<li>不触碰 OBB、Download、Documents。</li>
+</ul>
+
+<h2>日志与诊断</h2><ul>
+<li>可读取引擎状态、应用隐藏状态、星盾日志与基线状态。</li>
+<li>调试模式开启后，日志写入 <code>/data/adb/device_spoof/logs/</code>。</li>
+</ul>
+
+<h2>Zygisk Next 策略</h2><ul>
+<li>查看当前策略、一键配置 2/1/1、恢复原策略；修改会影响其它 Zygisk 模块，重启后生效。</li>
+</ul>
+
+<h2>设置</h2><ul>
+<li>主题（跟随系统 / 浅色 / 深色）、界面语言（简体中文 / English / Türkçe）。</li>
+<li>配置转换：把 system.prop 机型伪装 ZIP 转换为机型模板；调试模式开关；本说明入口。</li>
+</ul>
+
+<h2>配置文件</h2><ul>
+<li>设备伪装：<code>/data/adb/device_spoof/config/config.toml</code></li>
+<li>星盾：<code>/data/adb/device_shield/</code>；应用隐藏：<code>/data/misc/hide_my_applist_*/config.json</code>（预编译后端固定目录）</li>
+<li>KeyMint：<code>/data/misc/keystore/key/</code>；守护状态：<code>/data/adb/key/</code></li>
+</ul>
+
+<h2>使用要点</h2><ul>
+<li>修改配置后需完全退出并重新打开目标应用；全局机型、部分属性与 Zygisk 策略需要重启设备。</li>
+<li>env_hide 与应用隐藏 UID 过滤不要同时开启。</li>
+<li>全局机型会修改 <code>ro.product</code>/<code>ro.build</code>，影响整机；DRM 拟态、设备标记隔离与进程收束默认关闭。</li>
+<li>内置 Keybox 为 AOSP 测试链，有效期已过；KeyAttestation / Play Integrity 请导入自己的 Keybox。</li>
+<li>星盾属性基线会全局修改 boot/AVB/ADB/Recovery/Logd 等属性，可能影响 OTA、Play 与 DRM 兼容性。</li>
+</ul>
+</body></html>

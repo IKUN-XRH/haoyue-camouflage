@@ -1,0 +1,5 @@
+# device profile: 小米 18 Fold
+# Source: user-supplied 全局机型模拟 module (author: 阿灵). Data unchanged.
+ro.product.brand=Xiaomi
+ro.product.manufacturer=Xiaomi
+ro.product.model=2608BPX34C

@@ -78,6 +78,43 @@
       </div>
     </div>
 
+    <div class="settings-section glass-effect">
+      <h2 class="section-title">{{ ft.settingsTitle }}</h2>
+
+      <div class="setting-item setting-item-horizontal">
+        <div class="setting-info">
+          <div class="setting-icon">
+            <MessageSquareText :size="24" />
+          </div>
+          <div class="setting-text">
+            <h3 class="setting-name">{{ ft.settingsLabel }}</h3>
+            <p class="setting-desc">{{ ft.settingsDesc }}</p>
+          </div>
+        </div>
+        <el-button type="primary" @click="feedbackDialogVisible = true">
+          {{ ft.settingsBtn }}
+        </el-button>
+      </div>
+    </div>
+    <div class="settings-section glass-effect">
+      <h2 class="section-title">{{ t('settings.docs.title') }}</h2>
+
+      <div class="setting-item setting-item-horizontal">
+        <div class="setting-info">
+          <div class="setting-icon">
+            <BookOpen :size="24" />
+          </div>
+          <div class="setting-text">
+            <h3 class="setting-name">{{ t('settings.docs.label') }}</h3>
+            <p class="setting-desc">{{ t('settings.docs.desc') }}</p>
+          </div>
+        </div>
+        <el-button type="primary" @click="docsDialogVisible = true">
+          {{ t('settings.docs.btn') }}
+        </el-button>
+      </div>
+    </div>
+
     <!-- 转换结果对话框 -->
     <el-dialog
       v-model="convertDialogVisible"
@@ -112,34 +149,80 @@
         }}</el-button>
       </template>
     </el-dialog>
+
+    <Teleport to="body">
+      <Transition name="docs-fade">
+        <div v-if="docsDialogVisible" class="docs-backdrop" @click.self="docsDialogVisible = false">
+          <div
+            class="docs-shell"
+            role="dialog"
+            aria-modal="true"
+            :aria-label="t('settings.docs.title')"
+          >
+            <div class="docs-head">
+              <h2 class="docs-title">{{ t('settings.docs.title') }}</h2>
+              <button
+                type="button"
+                class="docs-close"
+                :aria-label="t('common.close')"
+                @click="docsDialogVisible = false"
+              >
+                <X :size="22" />
+              </button>
+            </div>
+            <iframe
+              class="docs-frame"
+              src="./README.html"
+              :title="t('settings.docs.title')"
+            ></iframe>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
+
+    <FeedbackDialog v-if="feedbackDialogVisible" v-model="feedbackDialogVisible" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed, onActivated } from 'vue'
-import { Moon, Globe, Bug, FileUp } from '@lucide/vue'
+import { ref, watch, computed, onActivated, defineAsyncComponent } from 'vue'
+import { Moon, Globe, Bug, FileUp, BookOpen, X, MessageSquareText } from '@lucide/vue'
 import { useConfigStore } from '../stores/config'
 import { useSettingsStore } from '../stores/settings'
 import { useI18n } from '../utils/i18n'
+import { useFeedbackTexts } from '../utils/feedbackI18n'
+import { useModalHistory } from '../composables/useModalHistory'
 import { toast } from 'kernelsu-alt'
 import type { Template } from '../types'
 import { parseFirstTemplateFromToml } from '../utils/templateTransfer'
 import { readZipEntries } from '../utils/zipReader'
 import { convertZipEntriesToTemplate } from '../utils/propsToTemplate'
 
+const FeedbackDialog = defineAsyncComponent(() => import('../components/status/FeedbackDialog.vue'))
+
 const configStore = useConfigStore()
 const settingsStore = useSettingsStore()
 const { t } = useI18n()
+const ft = useFeedbackTexts()
 
 const currentTheme = ref(settingsStore.theme)
 const currentLanguage = ref(settingsStore.language)
 const debugMode = ref(configStore.config.debug || false)
 
+const docsDialogVisible = ref(false)
+const feedbackDialogVisible = ref(false)
 const convertDialogVisible = ref(false)
 const converting = ref(false)
 const convertedTemplate = ref<Template | null>(null)
 const convertedTemplateName = ref('')
 const convertedContent = ref('')
+
+useModalHistory(docsDialogVisible, () => {
+  docsDialogVisible.value = false
+})
+useModalHistory(feedbackDialogVisible, () => {
+  feedbackDialogVisible.value = false
+})
 
 function onThemeChange(value: string | number) {
   settingsStore.setTheme(value as 'system' | 'light' | 'dark')
@@ -468,5 +551,85 @@ onActivated(() => {
   font-size: 0.75rem;
   color: var(--text-secondary);
   margin-top: 0.25rem;
+}
+
+.docs-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(0.75rem, env(safe-area-inset-top)) 0.9rem max(0.75rem, env(safe-area-inset-bottom));
+  background: rgba(2, 8, 12, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.docs-shell {
+  width: min(980px, 100%);
+  height: 86vh;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #0c1923;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+
+.docs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.75rem 0.65rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: #e8f4fa;
+  flex-shrink: 0;
+}
+
+.docs-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.docs-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: #a9c0cd;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.docs-close:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.docs-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #081118;
+  display: block;
+}
+
+.docs-fade-enter-active,
+.docs-fade-leave-active {
+  transition: opacity 0.18s ease;
+}
+
+.docs-fade-enter-from,
+.docs-fade-leave-to {
+  opacity: 0;
 }
 </style>

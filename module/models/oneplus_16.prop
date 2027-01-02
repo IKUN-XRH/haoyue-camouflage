@@ -1,0 +1,6 @@
+# device profile: 一加 16
+# Source: user-supplied 全局机型模拟 module (author: 阿灵). Data unchanged.
+ro.product.manufacturer=oneplus
+ro.product.brand=oneplus
+ro.product.model=PYB110
+ro.product.marketname=OnePlus 16

@@ -26,16 +26,10 @@
             >
               <div class="page-scroll-content">
                 <header class="app-header">
-                  <div class="header-brand">
-                    <span class="brand-mark">IKUN</span>
-                    <div class="header-copy">
-                      <h1 class="header-title">
-                        皓月伪装
-                        <span class="version">{{ nav.versionDisplay.value }}</span>
-                      </h1>
-                      <p class="header-sub">机型 · CPU · GPU 伪装</p>
-                    </div>
-                  </div>
+                  <h1 class="header-title">
+                    皓月
+                    <span class="version">{{ nav.versionDisplay.value }}</span>
+                  </h1>
                 </header>
                 <component
                   :is="page.component"
@@ -54,6 +48,7 @@
       <button
         v-for="page in nav.pages.value"
         :key="page.id"
+        type="button"
         :class="['nav-item', { active: nav.activePage.value === page.id }]"
         @pointerdown="primePage(page.id)"
         @click.stop="nav.handlePageChange(page.id)"
@@ -194,44 +189,6 @@ onUnmounted(() => {
   overflow: hidden;
   background: var(--card-bg);
   border-bottom: 1px solid var(--border);
-}
-
-.header-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  position: relative;
-  z-index: 1;
-}
-
-.brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.3rem 0.5rem;
-  border-radius: 0.4rem;
-  background: var(--accent-light);
-  color: #050b12;
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  line-height: 1;
-  box-shadow: 0 0 0 1px #2a6470;
-  flex: 0 0 auto;
-}
-
-.header-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 0.28rem;
-  min-width: 0;
-}
-
-.header-sub {
-  font-size: 0.72rem;
-  color: var(--text-secondary);
-  letter-spacing: 0.08em;
-  line-height: 1;
 }
 
 .app-header::before {

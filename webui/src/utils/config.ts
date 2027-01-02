@@ -188,6 +188,11 @@ function normalizeDeviceInfoFields(source: UnknownRecord): Partial<DeviceInfo> {
     normalized.companion_resetprop = companionResetprop
   }
 
+  const envHide = asOptionalBoolean(source.env_hide)
+  if (envHide !== undefined) {
+    normalized.env_hide = envHide
+  }
+
   return normalized
 }
 

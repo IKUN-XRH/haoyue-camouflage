@@ -5,6 +5,7 @@ export const messages = {
   zh: {
     common: {
       cancel: '取消',
+      close: '关闭',
       confirm: '确定',
       save: '保存',
       delete: '删除',
@@ -29,6 +30,7 @@ export const messages = {
       home: '主页',
       templates: '模板',
       apps: '应用',
+      shield_console: '星盾控制台',
       settings: '设置',
     },
     status: {
@@ -39,27 +41,12 @@ export const messages = {
         impersonated_apps_count: '伪装应用数量',
         templates_count: '机型模板数量',
       },
-      // i generated these fields with AI, if it's not right please update :)
-      translators: {
-        title: '译者',
-        action: '项目翻译人员',
-        dialog_title: '关于译者',
-      },
       follow: {
         title: '关注模块',
-        action: '获取项目动态',
-        channels: '加入社群、联系作者并给仓库点个 Star',
+        channels: 'GitHub 账号 · 给项目点个 Star',
         dialog_title: '关注模块',
-        module_name: '模块名称',
-        author: '作者',
-        communities: '社群',
-        website: '官网',
-        website_action_primary: '访问官网',
-        website_action_secondary: '文档、指南与下载',
+        account: 'GitHub 账号',
         repository: 'GitHub 仓库',
-        telegram: 'Telegram 群',
-        qq_group: 'QQ群',
-        open_link: '打开链接',
         repository_action_primary: '前往GitHub',
         repository_action_secondary: '给项目点个 Star',
       },
@@ -396,6 +383,12 @@ export const messages = {
           desc: '启用后可在日志目录查看日志文件',
         },
       },
+      docs: {
+        title: '说明',
+        label: '模块说明',
+        desc: '功能介绍与使用说明',
+        btn: '查看',
+      },
       tools: {
         title: '工具',
         convert: {
@@ -427,6 +420,7 @@ export const messages = {
   en: {
     common: {
       cancel: 'Cancel',
+      close: 'Close',
       confirm: 'Confirm',
       save: 'Save',
       delete: 'Delete',
@@ -451,6 +445,7 @@ export const messages = {
       home: 'Home',
       templates: 'Templates',
       apps: 'Apps',
+      shield_console: 'Shield Console',
       settings: 'Settings',
     },
     status: {
@@ -461,26 +456,12 @@ export const messages = {
         impersonated_apps_count: 'Impersonated Apps',
         templates_count: 'Templates Count',
       },
-      translators: {
-        title: 'Translators',
-        action: 'Project Translators',
-        dialog_title: 'About Translators',
-      },
       follow: {
         title: 'Follow Module',
-        action: 'Get Project Updates',
-        channels: 'Join communities, contact the author, and star the repository.',
+        channels: 'GitHub account · Star the repository',
         dialog_title: 'Follow Module',
-        module_name: 'Module Name',
-        author: 'Author',
-        communities: 'Communities',
-        website: 'Official Website',
-        website_action_primary: 'Open Website',
-        website_action_secondary: 'Docs, guides & downloads',
+        account: 'GitHub Account',
         repository: 'GitHub Repository',
-        telegram: 'Telegram Group',
-        qq_group: 'QQ Group',
-        open_link: 'Open Link',
         repository_action_primary: 'Open GitHub',
         repository_action_secondary: 'Star the Project',
       },
@@ -821,6 +802,12 @@ export const messages = {
           desc: 'Enable to view log files in the log directory',
         },
       },
+      docs: {
+        title: 'Documentation',
+        label: 'Module Manual',
+        desc: 'Feature list and usage',
+        btn: 'Open',
+      },
       tools: {
         title: 'Tools',
         convert: {
@@ -852,6 +839,7 @@ export const messages = {
   tr: {
     common: {
       cancel: 'İptal',
+      close: 'Kapat',
       confirm: 'Onayla',
       save: 'Kaydet',
       delete: 'Sil',
@@ -876,6 +864,7 @@ export const messages = {
       home: 'Ev',
       templates: 'Şablonlar',
       apps: 'Uygulamalar',
+      shield_console: 'Kalkan Konsolu',
       settings: 'Ayarlar',
     },
     status: {
@@ -886,26 +875,12 @@ export const messages = {
         impersonated_apps_count: 'Taklit Edilen Uygulamalar',
         templates_count: 'Şablon Sayısı',
       },
-      translators: {
-        title: 'Çevirmenler',
-        action: 'Proje Çevirmenleri',
-        dialog_title: 'Çevirmenler Hakkında',
-      },
       follow: {
         title: 'Modülü Takip Et',
-        action: 'Proje Güncellemelerini Takip Et',
-        channels: 'Topluluklara katıl, geliştirici ile iletişime geç ve depoyu yıldızla.',
+        channels: 'GitHub hesabı · Depoyu yıldızla',
         dialog_title: 'Modülü Takip Et',
-        module_name: 'Modül İsmi',
-        author: 'Projenin Sahibi',
-        communities: 'Topluluklar',
-        website: 'Resmi Web Sitesi',
-        website_action_primary: 'Web Sitesini Aç',
-        website_action_secondary: 'Belgeler, rehberler ve indirmeler',
+        account: 'GitHub Hesabı',
         repository: 'GitHub Deposu',
-        telegram: 'Telegram Grubu',
-        qq_group: 'QQ Grubu',
-        open_link: 'Bağlantıyı Aç',
         repository_action_primary: "GitHub'u Aç",
         repository_action_secondary: 'Projeye Yıldız Ver',
       },
@@ -1252,6 +1227,12 @@ export const messages = {
           label: 'Hata Ayıklama Modu',
           desc: 'Günlük dizinindeki günlük dosyalarını görüntülemeyi etkinleştirir.',
         },
+      },
+      docs: {
+        title: 'Belgeler',
+        label: 'Modül Kılavuzu',
+        desc: 'Özellik listesi ve kullanım',
+        btn: 'Aç',
       },
       tools: {
         title: 'Araçlar',

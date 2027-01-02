@@ -1,5 +1,5 @@
 {
-  "name": "device-faker-webui",
+  "name": "device-spoof-webui",
   "version": "1.7.0",
   "type": "module",
   "scripts": {

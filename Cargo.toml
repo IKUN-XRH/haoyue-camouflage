@@ -1,10 +1,10 @@
 [workspace]
 members = ["xtask"]
-exclude = ["device_faker_cli"]
+exclude = ["spoof_cli"]
 
 [package]
-name = "device_faker"
-version = "1.7.0"
+name = "device_spoof"
+version = "2.1.4"
 edition = "2024"
 authors = ["lhf1a", "Seyud"]
 

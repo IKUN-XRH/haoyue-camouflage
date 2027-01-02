@@ -3,6 +3,7 @@ mod atexit;
 mod companion;
 mod config;
 mod cow_props;
+mod env_hide;
 #[cfg(target_os = "android")]
 mod fg_observer;
 #[cfg(target_os = "android")]
@@ -12,6 +13,7 @@ mod gpu_lkm;
 mod hooks;
 mod prop_backend;
 mod spec;
+mod zpayload;
 
 use std::{
     collections::{HashMap, HashSet},
@@ -31,7 +33,7 @@ use zygisk_api::{
     raw::ZygiskRaw,
 };
 
-pub(crate) const CONFIG_PATH: &str = "/data/adb/device_faker/config/config.toml";
+pub(crate) const CONFIG_PATH: &str = "/data/adb/device_spoof/config/config.toml";
 
 /// 版本 banner 用的构建标识，格式为 `v<版本> (<git hash>, built <YYYY-MM-DD HH:MM:SS ±HH:MM>)`，
 /// 例如 `v1.7.0 (16e269f, built 2026-10-31 04:28:53 +08:00)`。
@@ -95,6 +97,8 @@ impl ZygiskModule for MyModule {
     fn on_load(&self, mut api: ZygiskApi<V4>, _env: EnvUnowned) {
         #[cfg(target_os = "android")]
         file_logger::init_buffer_only();
+        // 先加载并捕获 spoof/keymint/app_hide/shield 的 V4 Zygisk 入口，之后的回调统一转发。
+        zpayload::init(&api, &_env);
         // 尽早拉起 companion：它负责把用户配置预渲染成 per-package spec，
         // 这样第一批 app 启动时 spec 已经就绪。
         let _ = companion::send_companion_command(&mut api, &companion::CompanionRequest::Ping);
@@ -106,6 +110,8 @@ impl ZygiskModule for MyModule {
         mut env: EnvUnowned,
         args: &mut <V4 as ZygiskRaw>::AppSpecializeArgs,
     ) {
+        // 应用层载荷先运行；本模块自己的机型/属性/GPU 配置随后运行。
+        zpayload::pre_app(args as *mut _ as *mut std::ffi::c_void);
         if let Err(err) = self.handle_app_specialize(&mut api, &mut env, args) {
             error!("pre_app_specialize failed: {err:?}");
         }
@@ -115,20 +121,44 @@ impl ZygiskModule for MyModule {
         &self,
         mut api: ZygiskApi<V4>,
         _env: EnvUnowned,
-        _args: &<V4 as ZygiskRaw>::AppSpecializeArgs,
+        args: &<V4 as ZygiskRaw>::AppSpecializeArgs,
     ) {
-        if !gpu_hook::install_in_post_specialize(&mut api) {
-            api.set_option(ZygiskOption::DlCloseModuleLibrary);
+        zpayload::post_app(args as *const _ as *const std::ffi::c_void);
+        // seccomp 必须在进程完成 SELinux specialize 之后再安装；失败不崩，继续其余功能。
+        let hide_ok = env_hide::is_planned() && env_hide::install();
+        if env_hide::is_planned() && !hide_ok {
+            warn!("env_hide: seccomp user-notif install failed; continuing without env hiding");
+            zpayload::zlog("env_hide: seccomp user-notif install failed");
+        } else if env_hide::is_planned() {
+            info!("env_hide: seccomp user-notif installed");
+            if log::max_level() >= LevelFilter::Info {
+                let (adb_err, build_err) = env_hide::self_test();
+                zpayload::zlog(&format!(
+                    "env_hide self-test: /data/adb errno={adb_err} (expect 2=ENOENT), /system/build.prop errno={build_err} (expect 0)"
+                ));
+            }
         }
+        // 聚合模块必须常驻；不再向 Zygisk 请求 DlCloseModuleLibrary。
+        let _ = gpu_hook::install_in_post_specialize(&mut api);
     }
 
     fn pre_server_specialize(
         &self,
-        mut api: ZygiskApi<V4>,
+        _api: ZygiskApi<V4>,
         _env: EnvUnowned,
-        _args: &mut <V4 as ZygiskRaw>::ServerSpecializeArgs,
+        args: &mut <V4 as ZygiskRaw>::ServerSpecializeArgs,
     ) {
-        api.set_option(ZygiskOption::DlCloseModuleLibrary);
+        // app_hide 的 ZygoteLoaderModule 在 preServer 里加载应用隐藏的 classes.dex。
+        zpayload::pre_server(args as *mut _ as *mut std::ffi::c_void);
+    }
+
+    fn post_server_specialize(
+        &self,
+        _api: ZygiskApi<V4>,
+        _env: EnvUnowned,
+        args: &<V4 as ZygiskRaw>::ServerSpecializeArgs,
+    ) {
+        zpayload::post_server(args as *const _ as *const std::ffi::c_void);
     }
 }
 
@@ -168,12 +198,10 @@ impl MyModule {
         let config = match load_config_for(api, &package_with_user, &package_name) {
             Ok(Some(cfg)) => cfg,
             Ok(None) => {
-                api.set_option(ZygiskOption::DlCloseModuleLibrary);
                 return Ok(());
             }
             Err(err) => {
                 error!("Failed to load config: {err:#}");
-                api.set_option(ZygiskOption::DlCloseModuleLibrary);
                 return Ok(());
             }
         };
@@ -213,9 +241,8 @@ impl MyModule {
 
         let Some(merged) = merged else {
             if config.debug {
-                info!("App {package_name} (user {user_id}) not in config, unloading module");
+                info!("App {package_name} (user {user_id}) not in module config; keeping module for payloads");
             }
-            api.set_option(ZygiskOption::DlCloseModuleLibrary);
             return Ok(());
         };
 
@@ -226,6 +253,11 @@ impl MyModule {
             }
         }
 
+        // 为 post_app_specialize 规划 seccomp 环境隐藏（真正的过滤器在 post 阶段安装）。
+        if merged.env_hide {
+            env_hide::plan();
+        }
+
         // ── 统一执行流（按需调度）──────────────────────────────────────────
         // ① JNI 字段覆写（始终执行）
         hook_build_fields(env, &merged)?;
@@ -234,7 +266,7 @@ impl MyModule {
         }
 
         // ①-pre 运行时 GPU 伪装准备：
-        //   - auto（默认）：优先走 df_gpu_vfs.ko LKM 零驻留代理；若 LKM 不可用则回退进程内 GOT Hook
+        //   - auto（默认）：优先走 spoof_gpu_vfs.ko LKM 零驻留代理；若 LKM 不可用则回退进程内 GOT Hook
         //   - lkm：严格零驻留，仅同步 LKM + 设 Mesa 环境变量，绝不保留 Zygisk 模块驻留
         //   - hook：强制使用进程内 GOT/PLT Hook
         if let Some(gpu_cfg) = merged.resolved_gpu_config() {
@@ -259,7 +291,7 @@ impl MyModule {
                         gpu_hook::prepare_mesa_env_only(&gpu_cfg);
                         if config.debug {
                             info!(
-                                "GPU spoof delegated to df_gpu_vfs LKM (zero-residency) for {package_name} (uid={app_uid}): {gpu_cfg:?}"
+                                "GPU spoof delegated to spoof_gpu_vfs LKM (zero-residency) for {package_name} (uid={app_uid}): {gpu_cfg:?}"
                             );
                         }
                     } else {
@@ -417,10 +449,7 @@ impl MyModule {
             warn!("Unreadable-context property synth failed: {e:#}");
         }
 
-        // ③ DlClose（未启用 GPU 运行时 Hook 时卸载；启用时留待 post_app_specialize 常驻）
-        if !gpu_hook::is_active() {
-            api.set_option(ZygiskOption::DlCloseModuleLibrary);
-        }
+        // ③ 保持常驻：聚合后的四个载荷仍需要在 post_app_specialize 及之后运行。
         Ok(())
     }
 
@@ -482,7 +511,7 @@ fn load_config_for(
     Ok(Some(Config::from_toml(&text)?))
 }
 
-/// 只在 companion 侧使用：读取 `/data/adb/device_faker/config/config.toml` 用于渲染 spec。
+/// 只在 companion 侧使用：读取 `/data/adb/device_spoof/config/config.toml` 用于渲染 spec。
 /// 模块进程（zygote 域）读不到该路径，不会走到这里。
 pub(crate) fn load_config() -> anyhow::Result<Option<Config>> {
     if !Path::new(CONFIG_PATH).exists() {

@@ -1,5 +1,5 @@
 import { computed, defineAsyncComponent, defineComponent, h, ref } from 'vue'
-import { FileText, House, Settings, Smartphone } from '@lucide/vue'
+import { FileText, House, Settings, Shield, Smartphone } from '@lucide/vue'
 import AppsPageSkeleton from '../components/apps/AppsPageSkeleton.vue'
 import { useAppsStore } from '../stores/apps'
 import { useConfigStore } from '../stores/config'
@@ -7,17 +7,19 @@ import { useNavigationStore } from '../stores/navigation'
 import type { PageId } from '../stores/navigation'
 import { useI18n } from '../utils/i18n'
 import StatusPage from '../pages/StatusPage.vue'
+import ShieldPage from '../pages/ShieldPage.vue'
 
 type AppsPageComponent = (typeof import('../pages/AppsPage.vue'))['default']
 type TemplatePageComponent = (typeof import('../pages/TemplatePage.vue'))['default']
 type SettingsPageComponent = (typeof import('../pages/SettingsPage.vue'))['default']
 
-export const PAGE_ORDER: PageId[] = ['home', 'templates', 'apps', 'settings']
+export const PAGE_ORDER: PageId[] = ['home', 'templates', 'apps', 'shield', 'settings']
 export const PAGE_INDEX_BY_ID: Record<PageId, number> = {
   home: 0,
   templates: 1,
   apps: 2,
-  settings: 3,
+  shield: 3,
+  settings: 4,
 }
 
 const AsyncPagePlaceholder = defineComponent({
@@ -119,6 +121,12 @@ export function usePageNavigation(opts?: {
       component: AsyncTemplatePage,
     },
     { id: 'apps' as const, label: t('nav.apps'), icon: Smartphone, component: AsyncAppsPage },
+    {
+      id: 'shield' as const,
+      label: t('nav.shield_console'),
+      icon: Shield,
+      component: ShieldPage,
+    },
     {
       id: 'settings' as const,
       label: t('nav.settings'),

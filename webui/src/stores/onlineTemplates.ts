@@ -28,8 +28,8 @@ import { useLazyMessageBox } from '../utils/elementPlus'
 import { useI18n } from '../utils/i18n'
 
 const CACHE_SCHEMA_VERSION = 2
-const SNAPSHOT_CACHE_KEY = 'device_faker_online_templates_snapshot_v2'
-const DETAIL_CACHE_PREFIX = 'device_faker_online_templates_details_v2'
+const SNAPSHOT_CACHE_KEY = 'device_spoof_online_templates_snapshot_v2'
+const DETAIL_CACHE_PREFIX = 'device_spoof_online_templates_details_v2'
 const NETWORK_REFRESH_INTERVAL_MS = 2 * 60 * 1000
 const DETAIL_CACHE_TTL_MS = 12 * 60 * 60 * 1000
 

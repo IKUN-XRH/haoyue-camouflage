@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, readonly } from 'vue'
 
-export type PageId = 'home' | 'templates' | 'apps' | 'settings'
+export type PageId = 'home' | 'templates' | 'apps' | 'shield' | 'settings'
 
 interface ModalEntry {
   id: symbol

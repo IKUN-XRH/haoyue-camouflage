@@ -45,6 +45,7 @@ export interface DeviceInfo {
   custom_props?: CustomProps
   force_denylist_unmount?: boolean
   companion_resetprop?: boolean
+  env_hide?: boolean
 }
 
 // 机型模板接口

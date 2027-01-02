@@ -1,0 +1,19 @@
+# device profile: OPPO Find X8 Ultra
+# Source: user-supplied 全局机型模拟 module (author: 阿灵). Data unchanged.
+ro.product.brand=oppo
+ro.product.manufacturer=oppo
+ro.product.model=PKJ110
+ro.product.device=PKJ110
+ro.product.name=PKJ110
+ro.product.marketname=Find X8 Ultra
+ro.product.system.brand=oppo
+ro.product.system.name=PKJ110
+ro.product.system.device=PKJ110
+ro.build.product=PKJ110
+ro.build.flavor=PKJ110-user
+ro.build.fingerprint=oppo/PKJ110/PKJ110:15/AP3A.240617.008/1758264862075:user/release-keys
+ro.build.description=PKJ110-user 15 PKJ110_15.1.1.501CN01 eng.root.20250101.000000 release-keys
+ro.build.id=AP3A.240617.008
+ro.build.version.incremental=1758264862075
+ro.build.version.security_patch=2025-11-05
+ro.build.display.id=AP3A.240617.008 dev-keys

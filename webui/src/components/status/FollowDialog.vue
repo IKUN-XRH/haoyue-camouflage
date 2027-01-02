@@ -12,105 +12,10 @@
   >
     <div class="follow-dialog-content">
       <div class="follow-row">
-        <div class="follow-row-icon gradient-icon-2 author-icon-wrapper">
-          <img
-            src="https://github.com/lhf1a.png"
-            alt="Author"
-            class="author-avatar-icon"
-          />
-        </div>
+        <img :src="authorAvatar" alt="GitHub 头像" class="follow-avatar" />
         <div class="follow-row-body">
-          <span class="follow-row-label">{{ t('status.follow.author') }}</span>
-          <div v-if="authorLinks.length > 0" class="community-links">
-            <button
-              v-for="authorLink in authorLinks"
-              :key="authorLink.platform + authorLink.label"
-              type="button"
-              class="community-link author-pill"
-              @click="openAuthorLink(authorLink.platform)"
-            >
-              <span
-                v-if="authorLink.platform.toLowerCase() === 'github'"
-                class="brand-logo github-logo"
-                aria-hidden="true"
-              >
-                <svg viewBox="0 0 24 24" role="img">
-                  <path :d="siGithub.path" fill="currentColor" />
-                </svg>
-              </span>
-              <span
-                v-else-if="authorLink.platform === '酷安'"
-                class="brand-logo coolapk-logo"
-                aria-hidden="true"
-              >
-                <img :src="coolapkIcon" alt="" />
-              </span>
-              <span>{{ authorLink.fullText }}</span>
-            </button>
-          </div>
-          <span v-else class="follow-row-value">{{ moduleAuthor }}</span>
-        </div>
-      </div>
-
-      <div class="follow-row follow-row-communities">
-        <div class="follow-row-icon gradient-icon-3">
-          <MessageCircleMore :size="20" />
-        </div>
-        <div class="follow-row-body">
-          <span class="follow-row-label">{{ t('status.follow.communities') }}</span>
-          <div class="community-links">
-            <button class="community-link" type="button" @click="openExternalUrl(qqGroupUrl)">
-              <span class="brand-logo qq-logo" aria-hidden="true">
-                <svg viewBox="0 0 24 24" role="img">
-                  <path :d="siQq.path" fill="currentColor" />
-                </svg>
-              </span>
-              <span>{{ t('status.follow.qq_group') }}</span>
-            </button>
-            <button
-              class="community-link"
-              type="button"
-              @click="openExternalUrl(telegramIntentUrl, telegramWebUrl)"
-            >
-              <span class="brand-logo telegram-logo" aria-hidden="true">
-                <svg viewBox="0 0 24 24" role="img">
-                  <path :d="siTelegram.path" fill="currentColor" />
-                </svg>
-              </span>
-              <span>{{ t('status.follow.telegram') }}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="follow-row">
-        <div class="follow-row-icon gradient-icon-6">
-          <Globe :size="20" />
-        </div>
-        <div class="follow-row-body">
-          <span class="follow-row-label">{{ t('status.follow.website') }}</span>
-          <button class="repo-link" type="button" @click="openExternalUrl(websiteUrl)">
-            <span class="brand-logo website-logo" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <circle cx="12" cy="12" r="10"></circle>
-                <path d="M2 12h20"></path>
-                <path
-                  d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
-                ></path>
-              </svg>
-            </span>
-            <span class="repo-link-text">
-              <span>{{ t('status.follow.website_action_primary') }}</span>
-              <span>{{ t('status.follow.website_action_secondary') }}</span>
-            </span>
-          </button>
+          <span class="follow-row-label">{{ t('status.follow.account') }}</span>
+          <span class="follow-row-value">{{ AUTHOR_GITHUB }}</span>
         </div>
       </div>
 
@@ -137,10 +42,9 @@
       </div>
     </div>
 
-    <!-- 原生 button 替代 el-button:避免为 footer 单个取消按钮引入 Element Plus 组件 -->
     <template #footer>
       <button type="button" class="dialog-cancel-btn" @click="visible = false">
-        {{ t('common.cancel') }}
+        {{ t('common.close') }}
       </button>
     </template>
   </el-dialog>
@@ -148,10 +52,9 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { siGithub, siQq, siTelegram } from 'simple-icons'
-import { Globe, MessageCircleMore } from '@lucide/vue'
-import coolapkIcon from '../../assets/coolapk.png'
-import { useConfigStore } from '../../stores/config'
+import { siGithub } from 'simple-icons'
+import { AUTHOR_GITHUB, REPOSITORY_URL } from '../../constants/contact'
+import authorAvatar from '../../assets/ikun-xrh.jpg'
 import { useI18n } from '../../utils/i18n'
 import { execCommand } from '../../utils/ksu'
 
@@ -159,7 +62,6 @@ const props = defineProps<{ modelValue: boolean }>()
 
 const emit = defineEmits<{ 'update:modelValue': [boolean] }>()
 
-const configStore = useConfigStore()
 const { t } = useI18n()
 
 const visible = computed({
@@ -167,31 +69,7 @@ const visible = computed({
   set: (val: boolean) => emit('update:modelValue', val),
 })
 
-const moduleAuthor = computed(() => configStore.moduleAuthor)
-
-const qqGroupUrl =
-  'https://qun.qq.com/universal-share/share?ac=1&authKey=ls4nlfcsF%2Bxp5SPnVsXRgpbeV1axPZb%2FmJCMXms6ZCHjgAwvOyl1LV%2BDNVL1btgL&busi_data=eyJncm91cENvZGUiOiI4NTQxODgyNTIiLCJ0b2tlbiI6IlE1WVVyZTZxUXVjZUtGUUxWSGFmbzkvMEd3UWNRSiszdklTZDhHejU0RDRyT0lWRTFqS3d4UGJSM1ltaXpkS3MiLCJ1aW4iOiIxMTA1NzgzMDMzIn0%3D&data=IbvhTKt9HwCSsCsl_610-rQ8p6H2NgLmxhEKkMcn-BMWPb86jygWBZJfWLQGm7J8LwpVV2yhPafxTMXYGkjRVA&svctype=4&tempid=h5_group_info'
-const telegramIntentUrl = 'tg://resolve?domain=device_faker'
-const telegramWebUrl = 'https://t.me/device_faker'
-const websiteUrl = 'https://github.com/lhf1a/device_faker_gfx'
-const repositoryUrl = 'https://github.com/lhf1a/device_faker_gfx'
-const authorGithubUrl = 'https://github.com/lhf1a'
-
-const authorLinks = computed(() => {
-  return moduleAuthor.value
-    .split('/')
-    .map((entry) => entry.trim())
-    .filter(Boolean)
-    .map((entry) => {
-      const [platform, label] = entry.split('@')
-      return {
-        platform: platform?.trim() || '',
-        label: label?.trim() || entry,
-        fullText: entry,
-      }
-    })
-    .filter((entry) => entry.label)
-})
+const repositoryUrl = REPOSITORY_URL
 
 function escapeShellArg(value: string) {
   return value.replace(/'/g, `'\\''`)
@@ -206,27 +84,6 @@ async function openExternalUrl(url: string, fallbackUrl: string = url) {
     window.open(fallbackUrl, '_blank', 'noopener,noreferrer')
   } finally {
     visible.value = false
-  }
-}
-
-async function openCoolapkProfile() {
-  try {
-    await execCommand("am start -d 'coolmarket://u/4621247' >/dev/null 2>&1")
-  } catch {
-    window.open('https://www.coolapk.com/u/4621247', '_blank', 'noopener,noreferrer')
-  } finally {
-    visible.value = false
-  }
-}
-
-function openAuthorLink(platform: string) {
-  if (platform === '酷安') {
-    void openCoolapkProfile()
-    return
-  }
-
-  if (platform.toLowerCase() === 'github') {
-    void openExternalUrl(authorGithubUrl)
   }
 }
 </script>
@@ -275,52 +132,10 @@ function openAuthorLink(platform: string) {
   flex-shrink: 0;
 }
 
-.gradient-icon-2 {
-  background: linear-gradient(135deg, #35B8CB 0%, #64E9F5 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
-}
-
-.gradient-icon-3 {
-  background: linear-gradient(135deg, #2A6470 0%, #64E9F5 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
-}
-
 .gradient-icon-4 {
-  background: linear-gradient(135deg, #64E9F5 0%, #9FF3FA 100%);
+  background: linear-gradient(135deg, #64e9f5 0%, #9ff3fa 100%);
   color: white;
   box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
-}
-
-.gradient-icon-6 {
-  background: linear-gradient(135deg, #14b8a6 0%, #35B8CB 100%);
-  color: white;
-  box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
-}
-
-.author-icon-wrapper {
-  padding: 2px;
-  overflow: hidden;
-  background: linear-gradient(135deg, rgba(148, 163, 184, 0.18), rgba(148, 163, 184, 0.06));
-  box-shadow:
-    0 0 0 1px rgba(148, 163, 184, 0.22),
-    0 2px 8px rgba(0, 0, 0, 0.08);
-}
-
-.dark .author-icon-wrapper {
-  background: linear-gradient(135deg, rgba(148, 163, 184, 0.14), rgba(148, 163, 184, 0.04));
-  box-shadow:
-    0 0 0 1px rgba(148, 163, 184, 0.16),
-    0 2px 8px rgba(0, 0, 0, 0.24);
-}
-
-.author-avatar-icon {
-  width: 100%;
-  height: 100%;
-  border-radius: 10px;
-  object-fit: cover;
-  display: block;
 }
 
 .follow-row-body {
@@ -343,39 +158,31 @@ function openAuthorLink(platform: string) {
   word-break: break-word;
 }
 
-.community-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+.follow-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: block;
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
 }
 
-.community-link,
 .repo-link {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  color: var(--primary);
-  text-decoration: none;
-  word-break: break-all;
-  border: none;
-  cursor: pointer;
-}
-
-.community-link {
-  padding: 0.55rem 0.8rem;
-  border-radius: 999px;
-  background: rgba(14, 165, 233, 0.12);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.repo-link {
   width: fit-content;
   padding: 0.6rem 0.85rem;
   border-radius: 0.75rem;
+  border: none;
   background: rgba(14, 165, 233, 0.12);
+  color: var(--primary);
   font-size: 0.95rem;
   line-height: 1.5;
+  text-decoration: none;
+  word-break: break-all;
+  cursor: pointer;
 }
 
 .repo-link-text {
@@ -383,15 +190,6 @@ function openAuthorLink(platform: string) {
   flex-direction: column;
   align-items: flex-start;
   line-height: 1.35;
-}
-
-.author-pill {
-  font-weight: 600;
-}
-
-.author-pill:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
 }
 
 .brand-logo {
@@ -408,27 +206,7 @@ function openAuthorLink(platform: string) {
   height: 100%;
 }
 
-.qq-logo {
-  color: #12b7f5;
-}
-
-.telegram-logo {
-  color: #27a7e7;
-}
-
-.coolapk-logo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 0.25rem;
-  object-fit: contain;
-}
-
 .github-logo {
-  color: currentColor;
-}
-
-.website-logo {
   color: currentColor;
 }
 
@@ -445,13 +223,6 @@ function openAuthorLink(platform: string) {
 </style>
 
 <style>
-/*
- * 注意:Element Plus 会把 class="follow-dialog" 落在 .el-dialog 元素本身,
- * 因此历史遗留的后代选择器 `.follow-dialog .el-dialog` 实际匹配不到,
- * 玻璃底样式从未生效(弹窗一直是 EP 默认不透明底,与其它弹窗一致)。
- * 这里保留原始选择器形态以维持既有外观;若要启用毛玻璃需改用
- * `.follow-dialog.el-dialog` 并同步统一所有弹窗,属视觉改版范畴。
- */
 .follow-dialog .el-dialog {
   background: rgba(255, 255, 255, 0.15) !important;
   backdrop-filter: blur(40px) saturate(150%) brightness(1.1);

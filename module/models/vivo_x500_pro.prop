@@ -1,0 +1,5 @@
+# device profile: vivo X500 Pro
+# Source: user-supplied 全局机型模拟 module (author: 阿灵). Data unchanged.
+ro.product.brand=vivo
+ro.product.manufacturer=vivo
+ro.product.model=V2608A

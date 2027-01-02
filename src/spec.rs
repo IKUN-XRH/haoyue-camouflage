@@ -136,6 +136,10 @@ fn app_table(merged: &MergedAppConfig, package: &str) -> toml::Value {
         "companion_resetprop".to_string(),
         toml::Value::Boolean(merged.companion_resetprop),
     );
+    app.insert(
+        "env_hide".to_string(),
+        toml::Value::Boolean(merged.env_hide),
+    );
 
     toml::Value::Table(app)
 }
@@ -253,8 +257,8 @@ fn watch_config_events() {
         | libc::IN_DELETE;
     let mut watched = false;
     for dir in [
-        "/data/adb/device_faker/config",
-        "/data/adb/device_faker",
+        "/data/adb/device_spoof/config",
+        "/data/adb/device_spoof",
         "/data/adb",
     ] {
         let Ok(path) = std::ffi::CString::new(dir) else {

@@ -1,0 +1,5 @@
+# device profile: 华为 Mate 90 Pro Max (1)
+# Source: user-supplied 全局机型模拟 module (author: 阿灵). Data unchanged.
+ro.product.brand=huawei
+ro.product.manufacturer=huawei
+ro.product.model=CMM-AL00

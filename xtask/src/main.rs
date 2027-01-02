@@ -22,7 +22,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Check the build of device_faker
+    /// Check the build of device_spoof
     Check {
         /// Build in release mode (default: false)
         #[clap(short, long, default_value = "false")]
@@ -33,7 +33,7 @@ enum Commands {
         verbose: bool,
     },
 
-    /// Build device_faker and device_faker_cli
+    /// Build device_spoof and spoof_cli
     Build {
         /// Build in release mode (default: false)
         #[clap(short, long, default_value = "false")]
@@ -132,9 +132,9 @@ fn build(release: bool, verbose: bool) -> Result<()> {
     }
 
     run_command(&mut cargo, "cargo ndk build")?;
-    // TODO(remove-cli): device_faker_cli 已不随模块打包（WebUI 的「ZIP/属性 → 模板」转换
+    // TODO(remove-cli): spoof_cli 已不随模块打包（WebUI 的「ZIP/属性 → 模板」转换
     // 已在 utils/propsToTemplate.ts 纯前端实现，模块运行期也不需要它）。仍保留 crate 作为
-    // 开发/排障用的命令行工具（`cargo run -p device_faker_cli -- ...`）。若确认无人再用，
+    // 开发/排障用的命令行工具（`cargo run -p spoof_cli -- ...`）。若确认无人再用，
     // 可整 crate 删除并一并清掉本文件的 cli_bin_path()、AGENTS.md 的 CLI 说明。
 
     // Build WebUI first so that module/webroot/ exists before copying
@@ -167,11 +167,11 @@ fn build(release: bool, verbose: bool) -> Result<()> {
 
     // Build thin AArch64 Vulkan/EGL/GLESv2 proxy .so files for LKM zero-residency mode
     build_gpu_proxies(&temp_dir)?;
-    // Optionally build/stage df_gpu_vfs.ko when DF_KERNEL_DIR/KDIR is set or prebuilt .ko exists
+    // Optionally build/stage spoof_gpu_vfs.ko when DF_KERNEL_DIR/KDIR is set or prebuilt .ko exists
     stage_gpu_lkm(&temp_dir)?;
 
     let build_type = if release { "release" } else { "debug" };
-    let package_path = Path::new("output").join(format!("device_faker_gfx-({build_type}).zip"));
+    let package_path = Path::new("output").join(format!("device_spoof_gfx-({build_type}).zip"));
 
     let local_offset = UtcOffset::from_hms(8, 0, 0).expect("UTC+8 offset should always be valid");
 
@@ -188,7 +188,7 @@ fn build(release: bool, verbose: bool) -> Result<()> {
     })
     .unwrap();
 
-    println!("device_faker_gfx built successfully: {:?}", package_path);
+    println!("device_spoof_gfx built successfully: {:?}", package_path);
 
     Ok(())
 }
@@ -395,19 +395,19 @@ fn build_gpu_proxies(temp_dir: &Path) -> Result<()> {
 
     let targets: &[(&str, PathBuf, &[&str])] = &[
         (
-            "vulkan.df_proxy.so",
-            hw_dir.join("vulkan.df_proxy.so"),
-            &["proxy/df_vk_proxy.c"],
+            "vulkan.spoof_proxy.so",
+            hw_dir.join("vulkan.spoof_proxy.so"),
+            &["proxy/spoof_vk_proxy.c"],
         ),
         (
-            "libEGL_df_proxy.so",
-            egl_dir.join("libEGL_df_proxy.so"),
-            &["proxy/df_egl_proxy.c", "proxy/df_egl_thunks.S"],
+            "libEGL_spoof_proxy.so",
+            egl_dir.join("libEGL_spoof_proxy.so"),
+            &["proxy/spoof_egl_proxy.c", "proxy/spoof_egl_thunks.S"],
         ),
         (
-            "libGLESv2_df_proxy.so",
-            egl_dir.join("libGLESv2_df_proxy.so"),
-            &["proxy/df_gles_proxy.c", "proxy/df_gles_thunks.S"],
+            "libGLESv2_spoof_proxy.so",
+            egl_dir.join("libGLESv2_spoof_proxy.so"),
+            &["proxy/spoof_gles_proxy.c", "proxy/spoof_gles_thunks.S"],
         ),
     ];
 
@@ -450,20 +450,20 @@ fn stage_gpu_lkm(temp_dir: &Path) -> Result<()> {
             .arg(format!("KDIR={}", PathBuf::from(kdir_val).display()))
             .arg("ARCH=arm64")
             .arg(format!("CROSS_COMPILE={cross}"));
-        run_command(&mut cmd, "build lkm/df_gpu_vfs.ko")?;
+        run_command(&mut cmd, "build lkm/spoof_gpu_vfs.ko")?;
     }
 
-    let ko_src = Path::new("lkm/df_gpu_vfs.ko");
+    let ko_src = Path::new("lkm/spoof_gpu_vfs.ko");
     if ko_src.is_file() {
         let ko_dst_dir = temp_dir.join("lkm");
         fs::create_dir_all(&ko_dst_dir)?;
         file::copy(
             ko_src,
-            ko_dst_dir.join("df_gpu_vfs.ko"),
+            ko_dst_dir.join("spoof_gpu_vfs.ko"),
             &file::CopyOptions::new().overwrite(true),
         )
-        .context("failed to stage lkm/df_gpu_vfs.ko")?;
-        println!("Staged LKM module: lkm/df_gpu_vfs.ko");
+        .context("failed to stage lkm/spoof_gpu_vfs.ko")?;
+        println!("Staged LKM module: lkm/spoof_gpu_vfs.ko");
     }
 
     Ok(())

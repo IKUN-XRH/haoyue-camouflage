@@ -1,0 +1,5 @@
+# device profile: 荣耀 Magic 9 Pro Max
+# Source: user-supplied 全局机型模拟 module (author: 阿灵). Data unchanged.
+ro.product.brand=HONOR
+ro.product.manufacturer=HONOR
+ro.product.model=WKL-AN20

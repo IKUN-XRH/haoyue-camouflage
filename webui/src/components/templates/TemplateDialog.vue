@@ -15,7 +15,7 @@
         <el-input v-model="templateNameInput" :placeholder="t('templates.placeholders.name')" />
       </el-form-item>
 
-      <DeviceFakerFormFields>
+      <DeviceProfileFormFields>
         <template #packages>
           <el-form-item :label="t('templates.fields.packages')">
             <div class="package-manager">
@@ -57,7 +57,7 @@
             </div>
           </el-form-item>
         </template>
-      </DeviceFakerFormFields>
+      </DeviceProfileFormFields>
     </el-form>
 
     <template #footer>
@@ -75,8 +75,8 @@ import { useI18n } from '../../utils/i18n'
 import { useLazyMessageBox } from '../../utils/elementPlus'
 import { toast } from 'kernelsu-alt'
 import type { Template } from '../../types'
-import { provideDeviceFakerForm } from '../../composables/useDeviceFakerForm'
-import DeviceFakerFormFields from '../shared/DeviceFakerFormFields.vue'
+import { provideDeviceProfileForm } from '../../composables/useDeviceProfileForm'
+import DeviceProfileFormFields from '../shared/DeviceProfileFormFields.vue'
 
 const props = defineProps<{
   modelValue: boolean
@@ -102,7 +102,7 @@ const visible = computed({
 const packageInput = ref('')
 const templateNameInput = ref('')
 
-const { formData, resetForm, fillFromTemplate, toTemplate } = provideDeviceFakerForm()
+const { formData, resetForm, fillFromTemplate, toTemplate } = provideDeviceProfileForm()
 
 function searchPackages(
   queryString: string,

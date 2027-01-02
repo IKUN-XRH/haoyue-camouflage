@@ -25,11 +25,11 @@ fingerprint = "Xiaomi/2509FPN0BC/Xiaomi15Pro:14/UP1A.231005.007/V816.0.3.0.VNBCN
 `
 
 export const mockModuleProp = `
-id=device_faker
-name=Device Faker GFX
+id=device_spoof
+name=皓月
 version=1.7.0
 versionCode=20261119
-author=GitHub@lhf1a
+author=皓月
 description=机型与GPU伪装模块
 `
 

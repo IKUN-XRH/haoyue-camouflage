@@ -1,5 +1,7 @@
 <template>
   <div class="status-page">
+    <OpenSourceNotice @feedback="feedbackDialogVisible = true" />
+
     <div class="status-card glass-effect">
       <h2 class="card-title">{{ t('status.items.module_status') }}</h2>
 
@@ -52,14 +54,14 @@
               <Transition name="status-swap">
                 <span
                   v-if="configReady"
-                  key="device-faker-count"
+                  key="device-spoof-count"
                   class="status-value status-value--resolved"
                 >
-                  {{ deviceFakerCountDisplay }}
+                  {{ deviceProfileCountDisplay }}
                 </span>
                 <span
                   v-else
-                  key="device-faker-count-skeleton"
+                  key="device-spoof-count-skeleton"
                   class="status-value-skeleton status-value-skeleton--short"
                 ></span>
               </Transition>
@@ -93,49 +95,60 @@
         </div>
 
         <div class="status-item clickable" @click="followDialogVisible = true">
-          <div class="status-icon gradient-icon-5">
-            <HeartHandshake :size="32" />
+          <div class="status-icon status-avatar-wrap">
+            <img :src="authorAvatar" alt="GitHub 头像" class="status-avatar" />
           </div>
           <div class="status-info">
             <span class="status-label">{{ t('status.follow.title') }}</span>
-            <span class="status-value">{{ t('status.follow.action') }}</span>
+            <span class="status-value">{{ AUTHOR_GITHUB }}</span>
             <span class="status-build">{{ t('status.follow.channels') }}</span>
           </div>
         </div>
 
-        <div class="status-item clickable" @click="translatorsDialogVisible = true">
+        <div class="status-item clickable" @click="feedbackDialogVisible = true">
           <div class="status-icon gradient-icon-5">
-            <Languages :size="32" />
+            <MessageSquareText :size="26" />
           </div>
           <div class="status-info">
-            <span class="status-label">{{ t('status.translators.title') }}</span>
-            <span class="status-value">{{ t('status.translators.action') }}</span>
+            <span class="status-label">{{ ft.entryTitle }}</span>
+            <span class="status-value">{{ ft.entryValue }}</span>
+            <span class="status-build">{{ ft.entryDesc }}</span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 弹窗按需异步加载:避免 el-dialog/el-button 及其样式进入首屏关键路径 -->
     <FollowDialog v-if="followDialogVisible" v-model="followDialogVisible" />
-    <TranslatorsDialog v-if="translatorsDialogVisible" v-model="translatorsDialogVisible" />
+    <FeedbackDialog v-if="feedbackDialogVisible" v-model="feedbackDialogVisible" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onActivated, ref } from 'vue'
-import { Shield, Smartphone, FileText, Languages, HeartHandshake } from '@lucide/vue'
+import { Shield, Smartphone, FileText, MessageSquareText } from '@lucide/vue'
+import { AUTHOR_GITHUB } from '../constants/contact'
+import authorAvatar from '../assets/ikun-xrh.jpg'
 import { useConfigStore } from '../stores/config'
 import { useI18n } from '../utils/i18n'
+import { useFeedbackTexts } from '../utils/feedbackI18n'
+import { useModalHistory } from '../composables/useModalHistory'
+import OpenSourceNotice from '../components/status/OpenSourceNotice.vue'
 
 const FollowDialog = defineAsyncComponent(() => import('../components/status/FollowDialog.vue'))
-const TranslatorsDialog = defineAsyncComponent(
-  () => import('../components/status/TranslatorsDialog.vue')
-)
+const FeedbackDialog = defineAsyncComponent(() => import('../components/status/FeedbackDialog.vue'))
 
 const configStore = useConfigStore()
 const { t } = useI18n()
+const ft = useFeedbackTexts()
 const followDialogVisible = ref(false)
-const translatorsDialogVisible = ref(false)
+const feedbackDialogVisible = ref(false)
+
+useModalHistory(followDialogVisible, () => {
+  followDialogVisible.value = false
+})
+useModalHistory(feedbackDialogVisible, () => {
+  feedbackDialogVisible.value = false
+})
 
 // 直接使用 store 中的 computed 属性，避免重复计算
 const moduleVersion = computed(() => configStore.moduleVersion)
@@ -158,8 +171,8 @@ const moduleVersionBuild = computed(() => {
   const match = v.match(/\((.+)\)/)
   return match ? match[1] : ''
 })
-const deviceFakerCountDisplay = computed(() =>
-  configReady.value ? String(configStore.deviceFakerCount) : '--'
+const deviceProfileCountDisplay = computed(() =>
+  configReady.value ? String(configStore.deviceProfileCount) : '--'
 )
 const templateCountDisplay = computed(() =>
   configReady.value ? String(configStore.templateCount) : '--'
@@ -253,19 +266,19 @@ onActivated(() => {
 }
 
 .gradient-icon-1 {
-  background: linear-gradient(135deg, #64E9F5 0%, #7DF0FA 100%);
+  background: linear-gradient(135deg, #64e9f5 0%, #7df0fa 100%);
   color: white;
   box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
 }
 
 .gradient-icon-2 {
-  background: linear-gradient(135deg, #35B8CB 0%, #64E9F5 100%);
+  background: linear-gradient(135deg, #35b8cb 0%, #64e9f5 100%);
   color: white;
   box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
 }
 
 .gradient-icon-3 {
-  background: linear-gradient(135deg, #2A6470 0%, #64E9F5 100%);
+  background: linear-gradient(135deg, #2a6470 0%, #64e9f5 100%);
   color: white;
   box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
 }
@@ -274,6 +287,21 @@ onActivated(() => {
   background: linear-gradient(135deg, #f97316 0%, #fb7185 100%);
   color: white;
   box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+}
+
+.status-avatar-wrap {
+  padding: 2px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #64e9f5 0%, #7df0fa 100%);
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+}
+
+.status-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  object-fit: cover;
+  display: block;
 }
 
 .status-info {

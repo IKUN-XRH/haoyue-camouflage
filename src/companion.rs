@@ -216,7 +216,7 @@ pub struct SyncGpuLkmRequest {
     pub debug: bool,
 }
 
-/// 经 companion（root 域）把目标 UID 的 GPU 伪装参数同步到 `df_gpu_vfs.ko`。
+/// 经 companion（root 域）把目标 UID 的 GPU 伪装参数同步到 `spoof_gpu_vfs.ko`。
 /// 返回 `Ok(true)` 表示 LKM 零驻留通道已就绪；`Ok(false)` 表示当前内核未加载 `.ko` 或缺少代理 `.so`。
 pub fn sync_gpu_lkm_via_companion(
     api: &mut ZygiskApi<V4>,
@@ -296,6 +296,12 @@ pub fn send_companion_command(
 }
 
 pub fn handle_companion_request(stream: &mut UnixStream) {
+    // 聚合器 companion 入口：先检查 4 字节魔数 + 1 字节 payload 路由标签；
+    // 若不是聚合 payload，则按原皓月协议处理。
+    if crate::zpayload::try_dispatch_companion(stream) {
+        return;
+    }
+
     // companion 进程不会调用 ZygiskModule::on_load，因此需要自行初始化日志。
     #[cfg(target_os = "android")]
     crate::file_logger::init();
@@ -447,7 +453,7 @@ pub(crate) fn sync_log_level(debug: bool) {
     // 版本信息，「用户装的是哪个构建」只能靠日志形态反推）。
     if debug {
         BUILD_BANNER_LOGGED.get_or_init(|| {
-            info!("device_faker {}", crate::build_ident());
+            info!("device_spoof {}", crate::build_ident());
         });
     }
 }
@@ -760,7 +766,7 @@ fn restore_props_batch(
     Ok(())
 }
 
-const LOG_PATH: &str = "/data/adb/device_faker/logs/device_faker.log";
+const LOG_PATH: &str = "/data/adb/device_spoof/logs/device_spoof.log";
 
 fn write_log_lines(request: WriteLogRequest) -> anyhow::Result<()> {
     if request.lines.is_empty() {

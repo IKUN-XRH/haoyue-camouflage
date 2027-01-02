@@ -1,1 +1,0 @@
-import{gt as e,kt as n,t}from"./index-DgPfmxtI.js";function r(r,i){let a=t(),o=null;n(r,e=>{if(e)o=a.registerModal(i),a.pushModalHistory();else if(o!==null){let e=a.consumeProgrammaticClose();a.unregisterModal(o),o=null,e||a.popModalHistory()}}),e(()=>{o!==null&&(a.unregisterModal(o),o=null)})}export{r as t};

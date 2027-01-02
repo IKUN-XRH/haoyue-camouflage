@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import type { OnlineTemplateSource, Settings } from '../types'
 
-const SETTINGS_KEY = 'device_faker_settings'
+const SETTINGS_KEY = 'device_spoof_settings'
 
 export const useSettingsStore = defineStore('settings', () => {
   const settings = ref<Settings>({

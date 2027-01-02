@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>星盾控制台</title>
+<style>
+:root{color-scheme:dark;--bg:#081118;--card:#0f1d27;--line:#203746;--fg:#e8f4fa;--muted:#8ba7b8;--accent:#39d0c3;--warn:#ffc26b;--danger:#ff7a7a}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC",sans-serif}
+body{padding:14px 12px 40px;max-width:980px;margin:0 auto}
+h1{font-size:20px;margin:4px 0 2px}h1 span{color:var(--accent)}
+.tabs{display:flex;gap:6px;overflow:auto;padding:2px 0 6px;margin-bottom:10px}
+.keymintbar{display:flex;align-items:center;gap:6px;overflow:auto;padding:0 0 7px;margin:0 0 10px;border-bottom:1px solid var(--line)}
+.keymintbar-label{font-size:11px;color:var(--muted);white-space:nowrap;letter-spacing:.04em;padding-right:2px}
+.keymintbar button{white-space:nowrap;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12px;line-height:1.35}
+.keymintbar button.on{color:var(--accent);border-color:var(--accent);background:rgba(57,208,195,.12);font-weight:700}
+#keyminthost{display:block;margin:0 0 10px;border:0;border-radius:0;overflow:visible;background:transparent}
+#keymintframe{display:block;width:100%;min-height:420px;border:0;background:#0f1116}
+.section-tag{display:inline-block;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-right:6px;line-height:1.5}
+.tabs button{white-space:nowrap;background:#0b1720;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px}
+.tabs button.on{color:#04211f;background:var(--accent);border-color:var(--accent);font-weight:700}
+.tab{display:none}.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--fg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.row label{font-size:12px;color:var(--muted)}
+input,select{background:#0a151d;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:13px;min-width:0}
+input[type=text],input[type=date]{flex:1;min-width:120px}
+button.act{background:#12303a;color:var(--fg);border:1px solid #275564;border-radius:8px;padding:7px 11px;font-size:12px}
+button.act.primary{background:var(--accent);color:#04211f;border-color:var(--accent);font-weight:700}
+button.act.warn{border-color:#6b4a20;color:var(--warn)}
+button.act.danger{border-color:#683030;color:var(--danger)}
+button.act:active{transform:translateY(1px)}
+pre{background:#050c11;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font-size:11px;line-height:1.5;white-space:pre-wrap;word-break:break-word;max-height:380px;margin:8px 0 0}
+.note{font-size:12px;color:var(--muted);line-height:1.6}
+.kv{font-size:12px;color:var(--muted);margin:4px 0}.kv b{color:var(--fg)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#576b77;margin-right:5px}.dot.ok{background:var(--accent)}.dot.bad{background:var(--danger)}
+.hide{display:none}
+@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#eef7fa;--card:#fff;--line:#c7dde7;--fg:#10222c;--muted:#587281;--accent:#0b8f83;--warn:#9a5b00;--danger:#b32626}pre{background:#f5fafc}input,select{background:#fff}button.act{background:#e8f4f7;color:#10222c;border-color:#a9c9d5}.tabs button{background:#fff}.keymintbar button.on{background:rgba(11,143,131,.1)}}
+body.embed{padding:6px 2px 20px;max-width:none}
+body.embed>h1{display:none}
+</style>
+</head>
+<body>
+<h1>星盾控制台</h1>
+<div class="keymintbar" id="keymintbar" aria-label="KeyMint 面板">
+<span class="keymintbar-label">KeyMint 面板</span>
+<button type="button" data-keymint="0">首页</button>
+<button type="button" data-keymint="1">工具</button>
+<button type="button" data-keymint="2">应用</button>
+<button type="button" data-keymint="3">设置</button>
+</div>
+<div id="keyminthost"><iframe id="keymintframe" title="KeyMint 面板"></iframe></div>
+<div class="card" id="consoleStatus"><div class="kv"><span class="section-tag">日志</span><span id="kdot" class="dot"></span><span id="kstate">正在检测 KernelSU WebUI…</span></div><pre id="out">等待操作…</pre></div>
+<div class="tabs" id="tabs"></div>
+<div id="pages"></div>
+<script>
+const EMBED=new URLSearchParams(location.search).get("embed")==="1";if(EMBED)document.body.classList.add("embed");
+const MOD="/data/adb/modules/device_spoof";
+const ENGINE="sh "+MOD+"/bin/engine.sh";
+const KM=MOD+"/libs/arm64-v8a/keymint";
+const INJ=MOD+"/libs/arm64-v8a/inject";
+const $=(s)=>document.querySelector(s);
+let outEl=$("#out"),busy=false;
+function getKsu(){try{if(window.parent&&window.parent!==window&&typeof window.parent.__dfConsoleExec==="function")return{bridge:true};}catch(e){}if(window.ksu&&window.ksu.exec)return{local:true};return null}
+function ksuExec(cmd){return new Promise((resolve,reject)=>{let bridge=null;try{if(window.parent&&window.parent!==window&&typeof window.parent.__dfConsoleExec==="function")bridge=window.parent.__dfConsoleExec.bind(window.parent);}catch(e){}if(bridge){bridge(cmd).then(resolve,reject);return}if(!window.ksu||!window.ksu.exec){reject(new Error("当前环境不是 KernelSU WebUI"));return}const id="dfcb_"+Date.now()+"_"+Math.random().toString(36).slice(2);window[id]=(errno,stdout,stderr)=>{delete window[id];resolve({errno:errno|0,stdout:stdout||"",stderr:stderr||""})};try{window.ksu.exec(cmd,JSON.stringify({}),id)}catch(e){delete window[id];reject(e)}})}
+async function run(label,cmd,quiet){if(busy){alert("上一个操作还在执行");return null}busy=true;outEl.textContent="▶ "+label+"\n…";try{const r=await ksuExec(cmd);outEl.textContent="▶ "+label+"\n"+((r.stdout||"")+(r.stderr?("\n[stderr]\n"+r.stderr):"")).trim();if(r.errno!==0)outEl.textContent+="\n[exit "+r.errno+"]";if(!quiet)outEl.scrollIntoView({block:"nearest"});return r}catch(e){outEl.textContent="▶ "+label+"\n错误："+e.message;return null}finally{busy=false}}
+function confirmDo(msg){return confirm(msg+"\n\n确认继续？")}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
+const pk=(v)=>/^[A-Za-z0-9._]+$/.test(v);
+const md=(v)=>/^[a-z0-9_-]+$/.test(v);
+function addTab(id,title,html){const tab=document.createElement("button");tab.textContent=title;tab.dataset.id=id;$("#tabs").appendChild(tab);const page=document.createElement("div");page.className="tab";page.id="tab-"+id;page.innerHTML=html;$("#pages").appendChild(page);tab.onclick=()=>{document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b===tab));document.querySelectorAll(".tab").forEach(p=>p.classList.toggle("on",p.id==="tab-"+id))};if(!$(".tabs button.on"))tab.click()}
+let keymintFrame=$("#keymintframe"),keymintLoaded=false,keymintReady=false,keymintPending=0;
+function keymintDoc(){try{return keymintFrame.contentDocument}catch(e){return null}}
+function fitKeymint(){if(!keymintReady)return;const d=keymintDoc();if(!d||!d.body)return;const h=d.body.scrollHeight;if(h>100)keymintFrame.style.height=(Math.ceil(h)+2)+"px"}
+function applyKeymintStyle(d){if(d.getElementById("df-keymint-embed-style"))return;const s=d.createElement("style");s.id="df-keymint-embed-style";s.textContent="html,body,#app{height:auto!important;min-height:0!important;overflow:visible!important}body{min-height:0!important}.navigation-dock{display:none!important}#app>*{height:auto!important;min-height:0!important}.page-host{height:auto!important;min-height:0!important}.home-page .m-top-app-bar__title,#home-title{display:none!important}";d.head.appendChild(s)}
+let keymintSyncTries=0;function keymintSync(){const d=keymintDoc();if(!d)return;const bs=d.querySelectorAll("nav.main-navigation button");if(!bs.length){if(keymintSyncTries++<50)setTimeout(keymintSync,150);return}keymintSyncTries=0;if(bs[keymintPending])bs[keymintPending].click();[60,320,800].forEach(t=>setTimeout(fitKeymint,t))}
+function onKeymintLoad(){const d=keymintDoc();if(!d)return;applyKeymintStyle(d);keymintReady=true;keymintSync()}
+function keymintClick(i){keymintPending=i;document.querySelectorAll("#keymintbar button").forEach(b=>b.classList.toggle("on",+b.dataset.keymint===i));if(!keymintLoaded){keymintLoaded=true;keymintFrame.addEventListener("load",onKeymintLoad);keymintFrame.src="./keymint/index.html?v=7";return}if(keymintReady)keymintSync()}
+document.querySelectorAll("#keymintbar button").forEach(b=>b.addEventListener("click",()=>keymintClick(+b.dataset.keymint)));
+setInterval(fitKeymint,450);
+keymintClick(0);
+addTab("overview","概览",`<div class="card"><div class="row"><button class="act primary" onclick="overview()">刷新状态</button><button class="act" onclick="run('engine 日志', ENGINE+' logs')">运行日志</button></div></div>`);
+addTab("shield","星盾",`<div class="card"><h2>星盾防护</h2><div class="row"><button class="act" onclick="protectRead()">读取当前配置</button></div><pre id="protect-cfg">未读取</pre><div class="row"><label>DRM 身份拟态</label><button class="act warn" onclick="protectSet('drm','1')">开启</button><button class="act" onclick="protectSet('drm','0')">关闭</button><button class="act" onclick="protectSet('scheme','A')">方案 A</button><button class="act" onclick="protectSet('scheme','B')">方案 B</button></div><div class="row"><label>设备标记隔离（persist/data）</label><button class="act warn" onclick="protectSet('device','1')">开启</button><button class="act" onclick="protectSet('device','0')">关闭</button></div><div class="row"><label>进程收束（杀管理器/工具）</label><button class="act danger" onclick="protectSet('kill','1')">开启</button><button class="act" onclick="protectSet('kill','0')">关闭</button></div><div class="note">默认值以设备 /data/adb/device_shield/protect.conf 为准；DRM/隔离/清场均可能影响系统或游戏，修改前请确认。默认 device 建议关闭。</div></div><div class="card"><h2>属性与日志</h2><div class="row"><button class="act" onclick="run('环境基线', ENGINE+' shamiko-apply CONFIRM')">校准 Shamiko 兼容基线</button><button class="act" onclick="run('Found 修复', ENGINE+' found-fix CONFIRM')">修复 Found 属性</button><button class="act" onclick="run('星盾日志', ENGINE+' protect-logs')">查看星盾日志</button></div></div>`);
+addTab("model","改机型",`<div class="card"><h2>按应用机型</h2><div class="row"><button class="act" onclick="modelList()">列出现有分配</button><button class="act" onclick="genModels()">列出机型方案</button></div><div class="row"><input type="text" id="am-pkg" placeholder="应用包名，例如 com.tencent.tmgp.dfm"><input type="text" id="am-mid" placeholder="机型方案 ID"><button class="act primary" onclick="appModelSet()">指定</button><button class="act" onclick="appModelRemove()">移除</button></div><div class="note">目标应用完全退出后重新打开生效；这里的机型方案与“设备伪装/GPU”页的机型互不覆盖。</div></div><div class="card"><h2>全局机型</h2><div class="row"><button class="act" onclick="globalStatus()">查看当前全局</button><input type="text" id="gm-mid" placeholder="机型方案 ID"><button class="act danger" onclick="globalApply()">应用（重启生效）</button><button class="act" onclick="globalUndo()">停用</button></div><div class="note">全局修改 ro.product/ro.build，影响整机，可能影响系统/DRM/OTA；确认后再用。</div></div>`);
+addTab("apphide","应用隐藏",`<div class="card"><h2>应用列表隐藏（后端无管理器）</h2><div class="row"><button class="act primary" onclick="run('应用隐藏状态', 'sh '+MOD+'/bin/app-hide.sh status')">查看应用隐藏状态</button><button class="act" onclick="run('应用隐藏统计', MOD+'/bin/modctl hide-counts')">统计 scope/黑名单</button><button class="act warn" onclick="appHideMissingGames()">补齐缺失 5 个游戏作用域</button><button class="act warn" onclick="appHideBlacklistDetectors()">把检测器加入黑名单</button><button class="act warn" onclick="appHideApply()">应用内置预设（需确认）</button><button class="act" onclick="run('导出应用隐藏配置', 'sh '+MOD+'/bin/app-hide.sh export')">导出到共享存储</button></div><div class="row"><label>UID 过滤（实验）</label><button class="act" onclick="appHideUid('status')">状态</button><button class="act" onclick="appHideUid('on')">开启</button><button class="act" onclick="appHideUid('off')">关闭</button></div><div class="note">应用预设后重启目标应用/设备生效。UID 过滤为实验特性，默认关闭；它与 env_hide 都使用 seccomp user-notification，建议二选一。</div></div>`);
+addTab("keymint","KeyMint 快捷",`<div class="card"><h2>KeyMint / Keybox</h2><div class="row"><button class="act" onclick="run('Keybox 状态', KM+' --webui-get-keybox-state')">Keybox 状态</button><button class="act" onclick="run('TEE 状态', INJ+' --webui-get-tee-status')">TEE 状态</button><button class="act" onclick="run('scoop', INJ+' --webui-get-scoop')">注入应用列表</button><button class="act" onclick="run('重启 KeyMint', 'touch /data/adb/key/restart.all')">重启 KeyMint/注入器</button></div><div class="row"><label>导入 Keybox（.xml，≤64KB）</label><input type="file" id="kb-file" accept=".xml,text/xml,application/xml"><button class="act warn" onclick="importKeybox()">上传并导入</button></div><div class="note">内置 Keybox 是过期的 AOSP 测试链，请导入你自己的有效 Keybox；导入会同时更新 keybox.xml 与 keybox_strongbox.xml，并先备份到 /data/adb/key/keybox.before.*。</div></div>`);
+addTab("clean","清理",`<div class="card"><h2>游戏/应用数据清理</h2><div class="row"><input type="text" id="clean-pkg" placeholder="包名，例如 com.tencent.tmgp.dfm"><select id="clean-mode"><option value="safe">safe（缓存/临时）</option><option value="deep">deep（会丢登录态，仅内置游戏）</option></select><button class="act" onclick="cleanScan()">扫描</button><button class="act danger" onclick="cleanRun()">执行清理</button></div><div class="note">只清理目标应用自己的数据目录，不碰 OBB/Download/Documents；deep 会删除登录态和本地设置，需谨慎。</div></div>`);
+addTab("logs","日志",`<div class="card"><h2>日志与诊断</h2><div class="row"><button class="act" onclick="run('引擎状态', ENGINE+' status')">引擎状态</button><button class="act" onclick="run('应用隐藏状态', 'sh '+MOD+'/bin/app-hide.sh status')">应用隐藏状态</button><button class="act" onclick="run('星盾日志', ENGINE+' protect-logs')">星盾日志</button><button class="act" onclick="run('基线状态', ENGINE+' addon-status')">基线状态</button></div><pre id="logs-pre">点击上方按钮读取。</pre></div>`);
+addTab("env","环境隐藏",`<div class="card"><h2>进程内 seccomp 环境隐藏（皓月 env_hide）</h2><div class="row"><label>目标包名</label><input type="text" id="env-pkg" value="com.tencent.tmgp.dfm"><button class="act" onclick="envStatus()">状态</button><button class="act warn" onclick="envSet('on')">开启</button><button class="act" onclick="envSet('off')">关闭</button></div><div class="note">env_hide 在目标应用内隐藏 /data/adb、su、KSU 路径，并对反作弊线程清洗原始属性区/maps。默认配置只对 DFM 开启；目标包还没有 [[apps]] 配置块时，点击“开启”会自动创建一个仅含 env_hide 的块。修改后重启目标应用。与“设备伪装”页的机型/GPU 配置相互独立；它与应用隐藏 UID 过滤都依赖 seccomp user-notification，建议二选一。</div></div><div class="card"><h2>Zygisk Next 宿主策略</h2><div class="row"><button class="act" onclick="run('Zygisk 策略', ENGINE+' zygisk-status')">查看当前策略</button><button class="act warn" onclick="zygiskPolicy('apply')">一键配置 2/1/1</button><button class="act" onclick="zygiskPolicy('undo')">恢复原策略</button></div><div class="note">仅对 Zygisk Next 生效；配置后需重启才能让已运行进程应用。可能影响其它 Zygisk 模块。</div></div>`);
+async function overview(){const cmds=[["引擎",ENGINE+" status"],["星盾",ENGINE+" protect-status"],["基线",ENGINE+" addon-status"],["Zygisk Next",ENGINE+" zygisk-status"],["应用隐藏","sh "+MOD+"/bin/app-hide.sh status"],["KeyMint",KM+" --webui-get-keybox-state"]];let text="";for(const [n,c] of cmds){const r=await ksuExec(c);text+="── "+n+" ──\n"+((r.stdout||"")+(r.stderr?("\n[stderr]\n"+r.stderr):"")).trim()+"\n\n"}outEl.textContent=text}
+async function protectRead(){const r=await ksuExec("cat /data/adb/device_shield/protect.conf 2>/dev/null");$("#protect-cfg").textContent=r.stdout||r.stderr||"未读取"}async function protectSet(k,v){if(!confirmDo("修改星盾配置 "+k+"="+v))return;await run("设置 "+k+"="+v,ENGINE+" protect-set "+k+" "+v+" CONFIRM");protectRead()}
+async function modelList(){await run("应用机型分配",ENGINE+" app-model-list")}async function genModels(){const r=await ksuExec("ls "+MOD+"/models/*.prop 2>/dev/null | sed 's#.*/##; s#\\.prop$##'");outEl.textContent="▶ 机型方案\n"+(r.stdout||"（无）");}
+async function appModelSet(){const p=$("#am-pkg").value.trim(),m=$("#am-mid").value.trim();if(!pk(p)||!md(m)){alert("包名或机型 ID 格式不正确");return}if(!confirmDo("为 "+p+" 指定机型 "+m))return;await run("设置单应用机型",ENGINE+" app-model-set "+p+" "+m+" CONFIRM")}
+async function appModelRemove(){const p=$("#am-pkg").value.trim();if(!pk(p)){alert("包名格式不正确");return}if(!confirmDo("移除 "+p+" 的单应用机型"))return;await run("移除单应用机型",ENGINE+" app-model-remove "+p+" CONFIRM")}
+async function globalStatus(){await run("全局机型",ENGINE+" global-model-status")}async function globalApply(){const m=$("#gm-mid").value.trim();if(!md(m)){alert("机型 ID 格式不正确");return}if(!confirmDo("应用全局机型 "+m+"（重启生效，可能影响整机）"))return;await run("应用全局机型",ENGINE+" global-model-apply "+m+" CONFIRM")}async function globalUndo(){if(!confirmDo("停用全局机型？重启后恢复原生"))return;await run("停用全局机型",ENGINE+" global-model-undo CONFIRM")}
+async function appHideMissingGames(){if(!confirmDo("给应用隐藏配置补齐 5 个缺失游戏作用域（会先备份）？"))return;await run("补齐应用隐藏游戏作用域",MOD+"/bin/modctl hide-add-missing-games")}async function appHideBlacklistDetectors(){if(!confirmDo("把 Luna/Maple/春秋加入应用隐藏黑名单（会先备份）？"))return;await run("应用隐藏检测器黑名单",MOD+"/bin/modctl hide-blacklist-detectors")}
+async function appHideApply(){if(!confirmDo("将用内置预设覆盖当前应用隐藏配置（会先备份）"))return;await run("应用内置预设","sh "+MOD+"/bin/app-hide.sh restore CONFIRM")}async function appHideUid(op){await run("应用隐藏 UID 过滤 "+op,"sh "+MOD+"/bin/app-hide-uid.sh "+op)}
+async function importKeybox(){const f=$("#kb-file").files[0];if(!f){alert("请先选择 Keybox XML 文件");return}if(f.size>65536||f.size<=0){alert("Keybox 大小必须 1..65536 字节");return}if(!confirmDo("备份当前 Keybox 并导入 "+f.name+"？"))return;const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]||"");fr.onerror=()=>rej(fr.error);fr.readAsDataURL(f)});await ksuExec("rm -f /data/local/tmp/keybox.b64");for(let i=0;i<b64.length;i+=4096){await ksuExec("printf '%s' '"+b64.slice(i,i+4096)+"' >> /data/local/tmp/keybox.b64")}await run("导入 Keybox","sh "+MOD+"/bin/keybox-import.sh /data/local/tmp/keybox.b64; rm -f /data/local/tmp/keybox.b64")}
+async function cleanScan(){const p=$("#clean-pkg").value.trim(),m=$("#clean-mode").value;if(!pk(p)){alert("包名格式不正确");return}await run("扫描 "+p,ENGINE+" clean-scan "+p+" "+m)}async function cleanRun(){const p=$("#clean-pkg").value.trim(),m=$("#clean-mode").value;if(!pk(p)){alert("包名格式不正确");return}if(!confirmDo("清理 "+p+"（"+m+"）？"+(m==="deep"?"深度清理会丢登录态":"")))return;await run("清理 "+p,ENGINE+" clean-game "+p+" "+m+" CONFIRM")}
+async function envStatus(){const p=$("#env-pkg").value.trim();if(!pk(p)){alert("包名格式不正确");return}await run("env_hide 状态","sh "+MOD+"/bin/env-hide.sh status "+p)}async function envSet(op){const p=$("#env-pkg").value.trim();if(!pk(p)){alert("包名格式不正确");return}if(!confirmDo("将 "+p+" 的 env_hide 设为 "+op+"？"))return;await run("设置 env_hide", "sh "+MOD+"/bin/env-hide.sh "+op+" "+p)}async function zygiskPolicy(op){if(!confirmDo("Zygisk Next 策略 "+op+"（可能影响其它 Zygisk 模块）？"))return;await run("Zygisk 策略 "+op, ENGINE+" zygisk-"+op+" CONFIRM")}
+window.overview=overview;window.protectRead=protectRead;window.protectSet=protectSet;window.modelList=modelList;window.genModels=genModels;window.appModelSet=appModelSet;window.appModelRemove=appModelRemove;window.globalStatus=globalStatus;window.globalApply=globalApply;window.globalUndo=globalUndo;window.appHideApply=appHideApply;window.appHideUid=appHideUid;window.appHideMissingGames=appHideMissingGames;window.appHideBlacklistDetectors=appHideBlacklistDetectors;window.importKeybox=importKeybox;window.cleanScan=cleanScan;window.cleanRun=cleanRun;window.envStatus=envStatus;window.envSet=envSet;window.zygiskPolicy=zygiskPolicy;
+(async()=>{let k=null;for(let i=0;i<40&&!(k=getKsu());i++)await new Promise(r=>setTimeout(r,100));if(k){$("#kdot").classList.add("ok");$("#kstate").textContent="KernelSU WebUI 已连接 · 所有操作由 SU 执行";await overview()}else{$("#kdot").classList.add("bad");$("#kstate").textContent="未检测到 KernelSU WebUI 桥接"}})();
+</script>
+</body>
+</html>

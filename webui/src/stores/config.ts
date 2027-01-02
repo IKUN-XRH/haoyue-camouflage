@@ -12,20 +12,20 @@ import {
   sanitizeConfigForSave,
 } from '../utils/config'
 
-const CONFIG_PATH = '/data/adb/device_faker/config/config.toml'
+const CONFIG_PATH = '/data/adb/device_spoof/config/config.toml'
 /**
  * module.prop 的兜底位置（宿主没有 `ksu.moduleInfo()` 时用）。
  *
  * 正常情况下路径由 `ksu.moduleInfo().moduleDir` 给出：模块目录名取决于安装方式
  * （Magisk/KernelSU 装到 `/data/adb/modules/<目录名>`，未重启的新版模块在
  * `/data/adb/modules_update/<目录名>`），目录名与 module.prop 里的 `id` 不保证
- * 相同，硬编码 `device_faker` 会在这些情况下读到不存在的文件。
+ * 相同，硬编码 `device_spoof` 会在这些情况下读到不存在的文件。
  */
 const MODULE_PROP_FALLBACK_PATHS = [
-  '/data/adb/modules/device_faker/module.prop',
-  '/data/adb/modules_update/device_faker/module.prop',
+  '/data/adb/modules/device_spoof/module.prop',
+  '/data/adb/modules_update/device_spoof/module.prop',
 ]
-const CONFIG_BACKUP_KEY = 'device_faker_config_backup_v1'
+const CONFIG_BACKUP_KEY = 'device_spoof_config_backup_v1'
 
 /** 解析 module.prop 的键值行（`key=value`，忽略注释与空行）。 */
 function parseModulePropValue(content: string, key: string): string {
@@ -37,7 +37,7 @@ export const useConfigStore = defineStore('config', () => {
   const config = ref<Config>({})
   // 未知时留空，由 UI 渲染成 `--`（避免把"没读到"显示成假的 0.0.0）
   const moduleVersion = ref('')
-  const moduleAuthor = ref('GitHub@lhf1a')
+const moduleAuthor = ref('皓月')
   const loading = ref(false)
   const error = ref<string | null>(null)
   const bootstrapping = ref(false)
@@ -85,7 +85,7 @@ export const useConfigStore = defineStore('config', () => {
       const exists = await fileExists(CONFIG_PATH)
       if (!exists && (!content || content.trim().length === 0)) {
         // 创建默认配置
-        await mkdir('/data/adb/device_faker/config')
+        await mkdir('/data/adb/device_spoof/config')
         config.value = {}
         rebuildTemplateOrder()
         await saveConfig()
@@ -223,7 +223,7 @@ export const useConfigStore = defineStore('config', () => {
   const apps = computed(() => config.value.apps || [])
 
   // 获取应用伪装数量（使用 computed 自动缓存）
-  const deviceFakerCount = computed(() => {
+  const deviceProfileCount = computed(() => {
     let count = 0
 
     // 统计模板中的包名
@@ -253,8 +253,8 @@ export const useConfigStore = defineStore('config', () => {
   }
 
   // 兼容旧的函数式 API
-  function getDeviceFakerCount(): number {
-    return deviceFakerCount.value
+  function getDeviceProfileCount(): number {
+    return deviceProfileCount.value
   }
 
   // 添加或更新模板
@@ -433,7 +433,7 @@ export const useConfigStore = defineStore('config', () => {
     templates,
     templateEntries,
     apps,
-    deviceFakerCount,
+    deviceProfileCount,
     templateCount,
     // 函数
     bootstrap,
@@ -447,7 +447,7 @@ export const useConfigStore = defineStore('config', () => {
     getApps,
     setApp,
     deleteApp,
-    getDeviceFakerCount,
+    getDeviceProfileCount,
     isPackageConfigured,
     getPackageConfig,
     resolvePackageMatchesFor,

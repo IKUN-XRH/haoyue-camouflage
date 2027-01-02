@@ -1,0 +1,6 @@
+# device profile: OPPO Find X10
+# Source: user-supplied 全局机型模拟 module (author: 阿灵). Data unchanged.
+ro.product.manufacturer=oppo
+ro.product.brand=oppo
+ro.product.model=PMW110
+ro.product.marketname=OPPO Find X10

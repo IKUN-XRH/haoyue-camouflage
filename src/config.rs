@@ -457,6 +457,9 @@ pub struct DeviceTemplate {
     /// true 时 getprop（独立进程）和进程内读取一致，适用于属性一致性对比检测
     #[serde(default)]
     pub companion_resetprop: Option<bool>,
+    /// 是否启用进程内 seccomp 环境隐藏（默认关闭；仅对配置的 App 生效）
+    #[serde(default)]
+    pub env_hide: Option<bool>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -539,10 +542,13 @@ pub struct AppConfig {
     /// true 时 getprop（独立进程）和进程内读取一致，适用于属性一致性对比检测
     #[serde(default)]
     pub companion_resetprop: Option<bool>,
+    /// 是否启用进程内 seccomp 环境隐藏（默认关闭；仅对配置的 App 生效）
+    #[serde(default)]
+    pub env_hide: Option<bool>,
 }
 
 /// GPU 伪装后端选择：
-/// - `auto`（默认）：优先使用 `df_gpu_vfs.ko` LKM 零驻留代理；若未加载 `.ko` 则回退到进程内 GOT Hook
+/// - `auto`（默认）：优先使用 `spoof_gpu_vfs.ko` LKM 零驻留代理；若未加载 `.ko` 则回退到进程内 GOT Hook
 /// - `lkm`：严格零驻留模式，仅使用 LKM 代理 + Mesa 环境变量，绝不保留 Zygisk 模块驻留
 /// - `hook`：强制使用进程内 GOT/PLT Hook（`gpu_hook.rs`）
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize)]
@@ -663,6 +669,7 @@ impl Config {
                     .clone()
                     .unwrap_or_else(|| self.default_hide_maps.clone()),
                 companion_resetprop: app.companion_resetprop.unwrap_or(false),
+                env_hide: app.env_hide.unwrap_or(false),
                 derived_props: HashSet::new(),
             };
             merged.complete_device_profile();
@@ -706,6 +713,7 @@ impl Config {
                     .clone()
                     .unwrap_or_else(|| self.default_hide_maps.clone()),
                 companion_resetprop: template.companion_resetprop.unwrap_or(false),
+                env_hide: template.env_hide.unwrap_or(false),
                 derived_props: HashSet::new(),
             };
             merged.complete_device_profile();
@@ -995,6 +1003,8 @@ pub struct MergedAppConfig {
     pub hide_maps: Vec<String>,
     /// 是否跳过 COW，所有属性走 companion resetprop（默认 false）
     pub companion_resetprop: bool,
+    /// 是否启用进程内 seccomp 环境隐藏（默认 false；仅对配置的 App 生效）
+    pub env_hide: bool,
     /// 模块**自行注入** `custom_props` 的派生键（目前只有指纹解析出的
     /// `ro.build.type` / `ro.build.tags`，见 `complete_device_profile`）。
     /// 这些键不算「用户显式写出」，因此**不享受** patch-only 门控豁免

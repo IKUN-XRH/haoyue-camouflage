@@ -1,0 +1,6 @@
+# device profile: iQOO Pad Ultra
+# Source: user-supplied 全局机型模拟 module (author: 阿灵). Data unchanged.
+ro.product.manufacturer=vivo
+ro.product.brand=vivo
+ro.product.marketname=IQOO Pad Ultra
+ro.product.model=iPA2691

@@ -1,4 +1,4 @@
-//! LKM (`df_gpu_vfs.ko`) 零驻留 GPU 伪装控制端（运行在 companion root 进程内）。
+//! LKM (`spoof_gpu_vfs.ko`) 零驻留 GPU 伪装控制端（运行在 companion root 进程内）。
 //!
 //! 通过隐藏 `prctl(DF_GPU_PRCTL_MAGIC, ...)` 通道与内核模块通信：
 //! - 自动探测当前设备的 `/vendor/lib64/hw/vulkan.*.so` 与 `/vendor/lib64/egl/lib{EGL,GLESv2}_*.so`
@@ -25,7 +25,7 @@ const DF_GPU_CMD_DEL_UID_CFG: u32 = 6;
 
 const DF_GPU_MAX_STR: usize = 256;
 const DF_GPU_MAX_PATH: usize = 256;
-const DF_GPU_ORIG_PREFIX: &str = ".df_orig_";
+const DF_GPU_ORIG_PREFIX: &str = ".spoof_orig_";
 
 const DF_GPU_FLAG_HAS_RENDERER: u32 = 1 << 0;
 const DF_GPU_FLAG_HAS_VENDOR: u32 = 1 << 1;
@@ -39,9 +39,9 @@ const DF_GPU_KIND_VULKAN: u32 = 1;
 const DF_GPU_KIND_GLES: u32 = 2;
 const DF_GPU_KIND_EGL: u32 = 3;
 
-const VULKAN_PROXY_PATH: &str = "/vendor/lib64/hw/vulkan.df_proxy.so";
-const GLES_PROXY_PATH: &str = "/vendor/lib64/egl/libGLESv2_df_proxy.so";
-const EGL_PROXY_PATH: &str = "/vendor/lib64/egl/libEGL_df_proxy.so";
+const VULKAN_PROXY_PATH: &str = "/vendor/lib64/hw/vulkan.spoof_proxy.so";
+const GLES_PROXY_PATH: &str = "/vendor/lib64/egl/libGLESv2_spoof_proxy.so";
+const EGL_PROXY_PATH: &str = "/vendor/lib64/egl/libEGL_spoof_proxy.so";
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -106,7 +106,7 @@ fn send_prctl_cmd(_cmd: u32, _arg_ptr: usize, _arg_len: usize) -> bool {
     false
 }
 
-/// 探测 `df_gpu_vfs.ko` 是否已加载且 ABI 版本兼容。
+/// 探测 `spoof_gpu_vfs.ko` 是否已加载且 ABI 版本兼容。
 pub fn ping_lkm() -> bool {
     let mut ver: u32 = 0;
     if !send_prctl_cmd(
@@ -185,7 +185,7 @@ fn discover_vulkan_driver() -> Option<String> {
         .filter(|name| {
             name.starts_with("vulkan.")
                 && name.ends_with(".so")
-                && name != "vulkan.df_proxy.so"
+                && name != "vulkan.spoof_proxy.so"
                 && !name.starts_with(DF_GPU_ORIG_PREFIX)
                 && name != "vulkan.turnip.so"
                 && name != "vulkan.qti.so"
@@ -214,7 +214,7 @@ fn discover_egl_tag() -> Option<String> {
             let tag = name
                 .strip_prefix("libGLESv2_")
                 .and_then(|rest| rest.strip_suffix(".so"))?;
-            if tag == "df_proxy" || tag == "angle" || tag == "swiftshader" {
+            if tag == "spoof_proxy" || tag == "angle" || tag == "swiftshader" {
                 return None;
             }
             Some(tag.to_string())
@@ -292,12 +292,12 @@ fn ensure_redirects_configured() -> bool {
         *guard = true;
         true
     } else {
-        warn!("df_gpu_vfs.ko is loaded, but no proxy .so + vendor driver redirect pair was staged");
+        warn!("spoof_gpu_vfs.ko is loaded, but no proxy .so + vendor driver redirect pair was staged");
         false
     }
 }
 
-/// 将指定 UID 的 GPU 伪装参数同步到 `df_gpu_vfs.ko`；返回 `true` 表示 LKM 零驻留路径已就绪。
+/// 将指定 UID 的 GPU 伪装参数同步到 `spoof_gpu_vfs.ko`；返回 `true` 表示 LKM 零驻留路径已就绪。
 pub fn sync_uid_gpu_cfg(uid: u32, cfg: &ResolvedGpuConfig, debug: bool) -> bool {
     if !ping_lkm() {
         return false;

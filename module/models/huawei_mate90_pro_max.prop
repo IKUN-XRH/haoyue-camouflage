@@ -1,0 +1,15 @@
+# device profile: 华为 Mate 90 Pro Max
+# Source: user-supplied 全局机型模拟 module (author: 阿灵). Data unchanged.
+ro.product.brand=huawei
+ro.product.manufacturer=huawei
+ro.product.model=CMM-AL10
+ro.product.device=CMM-AL10
+ro.product.name=CMM-AL10
+ro.product.marketname=HUAWEI Mate 90 Pro Max
+ro.product.system.brand=huawei
+ro.product.system.name=CMM-AL10
+ro.product.system.device=CMM-AL10
+ro.build.product=CMM
+ro.build.flavor=CMM-user
+ro.build.fingerprint=huawei/CMM-AL10/CMM-AL10:OpenHarmony-7.0.0.109/OHOS.7.0.0.109/7.0.0.109:user/release-keys
+ro.build.description=CMM-AL10-user OpenHarmony-7.0.0.109 OHOS.7.0.0.109 7.0.0.109 release-keys

@@ -18,6 +18,16 @@ fn field_str(field: &Option<String>) -> Option<&str> {
     }
 }
 
+/// 读取 custom_props 中显式配置的属性值（供 Build 静态字段覆写使用）。
+fn custom_prop<'a>(merged: &'a MergedAppConfig, key: &str) -> Option<&'a str> {
+    merged
+        .custom_props
+        .as_ref()?
+        .get(key)
+        .map(String::as_str)
+        .filter(|value| !value.is_empty() && *value != "__DELETE__" && *value != "__EMPTY__")
+}
+
 /// 根据合并配置 Hook android.os.Build 的静态字段。
 pub fn hook_build_fields(
     env: &mut EnvUnowned,
@@ -72,6 +82,21 @@ pub fn hook_build_fields(
         if let Some(fingerprint) = field_str(&merged_config.fingerprint) {
             set_build_field(jenv, &build_class, jni_str!("FINGERPRINT"), fingerprint)
                 .map_err(|_e| jni::errors::Error::JniCall(jni::errors::JniError::Unknown))?;
+        }
+
+        // Build.USER / HOST / RADIO / BOOTLOADER 在 Build 类初始化时就已从属性读取；
+        // COW 属性覆写发生在类加载之后，仅改属性不会刷新这些静态字段。这里按
+        // custom_props 显式值同步覆写（与 x64 线同源修复）。
+        for (field, prop) in [
+            (jni_str!("USER"), "ro.build.user"),
+            (jni_str!("HOST"), "ro.build.host"),
+            (jni_str!("RADIO"), "gsm.version.baseband"),
+            (jni_str!("BOOTLOADER"), "ro.bootloader"),
+        ] {
+            if let Some(value) = custom_prop(merged_config, prop) {
+                set_build_field(jenv, &build_class, field, value)
+                    .map_err(|_e| jni::errors::Error::JniCall(jni::errors::JniError::Unknown))?;
+            }
         }
 
         if let Some(build_id) = field_str(&merged_config.build_id) {
